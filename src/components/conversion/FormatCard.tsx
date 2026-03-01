@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { theme } from '../../theme';
 import type { FormatConversion } from '../../types/image';
-import { FORMAT_ICON, FORMAT_LABELS } from '../../utils/formats';
+import { FORMAT_LABELS, getConversionPresetMeta } from '../../utils/formats';
 import { PressableScale } from '../common/PressableScale';
 import { AppText } from '../common/AppText';
 
@@ -14,7 +14,7 @@ interface FormatCardProps {
 }
 
 export const FormatCard: React.FC<FormatCardProps> = ({ conversion, selected, onPress }) => {
-  const sourceColor = theme.formatColors[conversion.source];
+  const preset = getConversionPresetMeta(conversion.id);
   const targetColor = theme.formatColors[conversion.target];
 
   return (
@@ -29,26 +29,33 @@ export const FormatCard: React.FC<FormatCardProps> = ({ conversion, selected, on
         },
       ]}
     >
-      <View style={styles.topRow}>
-        <View style={[styles.iconCircle, { backgroundColor: `${sourceColor}1A` }]}>
-          <Feather name={FORMAT_ICON[conversion.source]} size={20} color={`${sourceColor}AA`} />
+      <View style={styles.headerRow}>
+        <View style={[styles.iconCircle, { backgroundColor: `${targetColor}1A` }]}>
+          <Feather name={preset.icon} size={20} color={targetColor} />
         </View>
-        <Feather name="arrow-right" size={20} color={theme.colors.gray500} />
-        <View style={[styles.iconCircle, { backgroundColor: `${targetColor}26` }]}>
-          <Feather name={FORMAT_ICON[conversion.target]} size={20} color={targetColor} />
+        <View style={[styles.outputPill, { backgroundColor: `${targetColor}20` }]}>
+          <AppText variant="captionSmall" color={targetColor}>
+            {FORMAT_LABELS[conversion.target]}
+          </AppText>
         </View>
       </View>
-      <AppText variant="captionLarge" color={theme.colors.gray700} style={styles.label}>
-        {FORMAT_LABELS[conversion.source]} → {FORMAT_LABELS[conversion.target]}
-      </AppText>
+
+      <View>
+        <AppText variant="bodyMedium" style={styles.title}>
+          {preset.title}
+        </AppText>
+        <AppText variant="captionLarge" color={theme.colors.gray600} style={styles.subtitle}>
+          {preset.subtitle}
+        </AppText>
+      </View>
     </PressableScale>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    width: 160,
-    height: 108,
+    width: 190,
+    height: 128,
     borderRadius: theme.radius.lg,
     borderWidth: 2,
     padding: theme.spacing.sm,
@@ -56,7 +63,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     ...theme.shadows.level2,
   },
-  topRow: {
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -68,7 +75,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: {
-    textAlign: 'center',
+  outputPill: {
+    borderRadius: theme.radius.circular,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: 4,
+  },
+  title: {
+    marginTop: theme.spacing.xs,
+  },
+  subtitle: {
+    marginTop: 4,
   },
 });

@@ -28,16 +28,39 @@ export const FORMAT_ICON: Record<ImageFormat, string> = {
   heic: 'smartphone',
 };
 
+export interface ConversionPresetMeta {
+  title: string;
+  subtitle: string;
+  icon: string;
+}
+
 export const CONVERSIONS: FormatConversion[] = [
-  { id: 'png-jpeg', source: 'png', target: 'jpeg' },
-  { id: 'png-webp', source: 'png', target: 'webp' },
-  { id: 'jpeg-png', source: 'jpeg', target: 'png' },
-  { id: 'jpeg-webp', source: 'jpeg', target: 'webp' },
-  { id: 'heic-png', source: 'heic', target: 'png' },
-  { id: 'heic-jpeg', source: 'heic', target: 'jpeg' },
-  { id: 'webp-png', source: 'webp', target: 'png' },
-  { id: 'webp-jpeg', source: 'webp', target: 'jpeg' },
+  { id: 'compatible-jpeg', source: 'jpeg', target: 'jpeg' },
+  { id: 'compact-webp', source: 'webp', target: 'webp' },
 ];
+
+const conversionPresetMeta: Record<string, ConversionPresetMeta> = {
+  'compatible-jpeg': {
+    title: 'Universal',
+    subtitle: 'Balanced size + compatibility',
+    icon: 'globe',
+  },
+  'compact-webp': {
+    title: 'Max Reduction',
+    subtitle: 'Smallest files for bulk sharing',
+    icon: 'minimize-2',
+  },
+};
+
+const fallbackPreset: ConversionPresetMeta = {
+  title: 'Custom',
+  subtitle: 'Output optimization',
+  icon: 'sliders',
+};
+
+export const getConversionPresetMeta = (conversionId: string): ConversionPresetMeta => {
+  return conversionPresetMeta[conversionId] ?? fallbackPreset;
+};
 
 export const parseImageFormatFromName = (
   fileNameOrUri: string,

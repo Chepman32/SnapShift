@@ -109,7 +109,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
     await RNFS.writeFile(path, csv, 'utf8');
 
     await Share.share({
-      title: 'SnapShift Conversion History',
+      title: 'SnapShift Reduction History',
       url: `file://${path}`,
     });
   };
@@ -117,7 +117,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
   const deleteAllHistory = () => {
     Alert.alert(
       'Delete All History?',
-      'This action cannot be undone. All conversion records will be permanently deleted.',
+      'This action cannot be undone. All reduction records will be permanently deleted.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -133,7 +133,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
     const options: AppSettings['quality'][] = ['low', 'medium', 'high', 'maximum'];
     return (
       <BottomSheetView style={styles.sheetContent}>
-        <AppText variant="headlineMedium">Output Quality</AppText>
+        <AppText variant="headlineMedium">Reduction Quality</AppText>
         <View style={styles.sheetOptions}>
           {options.map(option => {
             const selected = settings.quality === option;
@@ -152,9 +152,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
                 <AppText variant="bodyMedium">{QUALITY_LABELS[option]}</AppText>
                 <AppText variant="captionLarge" color={theme.colors.gray600}>
                   {option === 'low'
-                    ? 'Smaller files'
+                    ? 'Smallest files'
                     : option === 'maximum'
-                      ? 'Largest files'
+                      ? 'Best visual quality'
                       : 'Balanced quality'}
                 </AppText>
               </PressableScale>
@@ -175,7 +175,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
 
     const labels: Record<AppSettings['fileNamingPattern'], string> = {
       'keep-original': 'Keep Original Name',
-      suffix: 'Add Suffix (_converted)',
+      suffix: 'Add Suffix (_reduced)',
       timestamp: 'Add Timestamp',
       custom: 'Custom Pattern',
     };
@@ -203,7 +203,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
                   {option === 'custom'
                     ? settings.customPattern
                     : option === 'suffix'
-                      ? 'photo_converted.jpg'
+                      ? 'photo_reduced.jpg'
                       : option === 'timestamp'
                         ? 'photo_1700000000.jpg'
                         : 'photo.jpg'}
@@ -290,7 +290,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
           <SettingRow
             icon="info"
             title={t('settings:rows.metadata')}
-            subtitle="Keep EXIF data in converted images"
+            subtitle="Keep EXIF data in reduced images"
             toggleValue={settings.preserveMetadata}
             onToggle={value => updateSettings({ preserveMetadata: value })}
           />
@@ -299,7 +299,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
             icon="image"
             iconColor={theme.formatColors.png}
             title={t('settings:rows.autoSave')}
-            subtitle="Automatically save converted images to photo library"
+            subtitle="Automatically save reduced images to photo library"
             toggleValue={settings.autoSaveToPhotos}
             onToggle={value => updateSettings({ autoSaveToPhotos: value })}
           />
@@ -365,7 +365,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
 
             <View style={styles.legendRow}>
               <AppText variant="captionSmall">Originals {formatBytes(storage.originalsSize)}</AppText>
-              <AppText variant="captionSmall">Converted {formatBytes(storage.convertedSize)}</AppText>
+              <AppText variant="captionSmall">Reduced {formatBytes(storage.convertedSize)}</AppText>
               <AppText variant="captionSmall">Cache {formatBytes(storage.cacheSize)}</AppText>
             </View>
 
@@ -451,7 +451,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
             title={t('settings:rows.resetSettings')}
             subtitle="Restore default settings"
             onPress={() => {
-              Alert.alert('Reset All Settings?', 'Your converted images will not be affected.', [
+              Alert.alert('Reset All Settings?', 'Your reduced images will not be affected.', [
                 { text: 'Cancel', style: 'cancel' },
                 {
                   text: 'Reset',
@@ -466,7 +466,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
             icon="download"
             iconColor={theme.formatColors.webp}
             title={t('settings:rows.exportHistory')}
-            subtitle="Save conversion history as CSV"
+            subtitle="Save reduction history as CSV"
             onPress={exportHistory}
           />
 
@@ -474,7 +474,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
             icon="trash-2"
             iconColor={theme.colors.error}
             title={t('settings:rows.deleteAllHistory')}
-            subtitle="Permanently remove all conversion records"
+            subtitle="Permanently remove all reduction records"
             onPress={deleteAllHistory}
             isLast
           />

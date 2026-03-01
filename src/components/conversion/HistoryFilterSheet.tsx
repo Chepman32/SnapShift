@@ -18,13 +18,13 @@ interface HistoryFilterSheetProps {
 
 const formatPairOptions = [
   'png-jpeg',
-  'jpeg-png',
-  'heic-png',
-  'png-webp',
-  'webp-png',
-  'jpeg-webp',
+  'jpeg-jpeg',
   'heic-jpeg',
   'webp-jpeg',
+  'jpeg-webp',
+  'png-webp',
+  'heic-webp',
+  'webp-webp',
 ];
 
 const dateRangeOptions: HistoryFilter['dateRange'][] = ['all', 'today', 'week', 'month'];
@@ -64,7 +64,7 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
     >
       <View style={styles.container}>
         <View style={styles.header}>
-          <AppText variant="headlineMedium">Filter History</AppText>
+          <AppText variant="headlineMedium">Filter Batches</AppText>
           <PressableScale onPress={onClose} style={styles.closeButton}>
             <AppText variant="bodyMedium" color={theme.colors.gray700}>
               Close
@@ -105,7 +105,7 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
         </View>
 
         <AppText variant="bodyMedium" style={styles.sectionTitle}>
-          Conversion Type
+          Output Format
         </AppText>
         <View style={styles.rowWrap}>
           {formatPairOptions.map(pair => {
@@ -131,7 +131,7 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
         </View>
 
         <AppText variant="bodyMedium" style={styles.sectionTitle}>
-          File Size (MB)
+          Final Batch Size (MB)
         </AppText>
 
         <View style={styles.sliderWrap}>

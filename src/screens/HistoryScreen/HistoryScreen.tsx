@@ -38,6 +38,10 @@ interface CardProps {
 }
 
 const HistoryCard: React.FC<CardProps> = ({ item, onView, onShare, onDelete }) => {
+  const savedBytes = Math.max(item.totalSizeBefore - item.totalSizeAfter, 0);
+  const savedPercent =
+    item.totalSizeBefore > 0 ? Math.round((savedBytes / item.totalSizeBefore) * 100) : 0;
+
   const swipeLeft = () => (
     <View style={styles.swipeDelete}>
       <Feather name="trash-2" size={28} color={theme.colors.white} />
@@ -74,7 +78,7 @@ const HistoryCard: React.FC<CardProps> = ({ item, onView, onShare, onDelete }) =
             ]}
           >
             <AppText variant="captionLarge" color={theme.formatColors[item.targetFormat]}>
-              {FORMAT_LABELS[item.sourceFormat]} → {FORMAT_LABELS[item.targetFormat]}
+              To {FORMAT_LABELS[item.targetFormat]} • Saved {savedPercent}%
             </AppText>
           </View>
           <AppText variant="captionSmall" color={theme.colors.gray600}>
@@ -90,7 +94,7 @@ const HistoryCard: React.FC<CardProps> = ({ item, onView, onShare, onDelete }) =
             </AppText>
           </View>
           <AppText variant="bodySmall" color={theme.colors.gray600}>
-            Total: {formatBytes(item.totalSizeAfter)}
+            Saved: {formatBytes(savedBytes)}
           </AppText>
         </View>
 
@@ -200,14 +204,14 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ active, onGoHome }
   const handleShare = async (item: HistoryItem) => {
     const first = item.images[0]?.outputUri;
     await Share.share({
-      title: 'SnapShift Conversion',
-      message: `Converted ${item.successCount} images`,
+      title: 'SnapShift Reduced Batch',
+      message: `Reduced ${item.successCount} images`,
       url: first,
     });
   };
 
   const handleDelete = (id: string) => {
-    Alert.alert('Delete conversion?', 'This action cannot be undone.', [
+    Alert.alert('Delete reduction batch?', 'This action cannot be undone.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -261,7 +265,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ active, onGoHome }
         {emptyMode === 'filtered' ? (
           <EmptyState
             icon="filter"
-            title="No Matching Conversions"
+            title="No Matching Batches"
             subtitle="Try different filter settings"
             ctaLabel="Clear Filters"
             onPressCta={clearFilter}

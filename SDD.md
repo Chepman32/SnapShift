@@ -1,12 +1,12 @@
 # Software Design Document
-## SnapShift - Image Format Converter for iOS
+## SnapShift - Bulk Image Size Reducer for iOS
 
 ## 1. Product Overview
 ### 1.1 Product Vision
-SnapShift is a premium offline iOS image conversion application that transforms image files between formats with exceptional speed and visual polish. The application prioritizes gesture-driven interaction, fluid animations, and an intuitive user experience that makes professional-grade image conversion feel effortless.
+SnapShift is a premium offline iOS image reduction application that shrinks image file sizes in bulk with exceptional speed and visual polish. The application prioritizes gesture-driven interaction, fluid animations, and an intuitive user experience that makes professional-grade compression feel effortless.
 
 ### 1.2 Core Capabilities
-- Converts images between PNG, JPEG, WEBP, and HEIC.
+- Reduces image sizes in bulk using optimized output modes (JPEG/WEBP).
 - Supports batch processing with preview capabilities.
 - Performs all processing locally on device with no network dependency (except initial app download and optional asset loading).
 
@@ -97,22 +97,22 @@ src/
 - Tap transition: fade-through
 - Horizontal swipe between tabs with velocity/threshold rules
 
-## 6. Home (Conversion) Screen
+## 6. Home (Bulk Reduction) Screen
 - Header: title/subtitle with scroll-compression behavior
-- Format carousel cards for supported conversion pairs
+- Reduction mode carousel cards for optimized output targets
 - File preview zone:
   - Empty state (upload icon, CTA)
   - 2-column image grid with metadata, remove action, long-press menu
   - Add More card
 - Bottom action zone:
-  - Convert button with disabled/loading/progress states
+  - Reduce button with disabled/loading/progress states
 - Picker integration via iOS photo picker (`selectionLimit: 50`)
 
-## 7. Conversion Flow
+## 7. Reduction Flow
 - Pipeline:
   1. Pre-flight validation (readability, storage, compatibility)
   2. Queue init
-  3. Sequential conversion + progress updates
+  3. Sequential reduction + progress updates
   4. Post-processing and save handling
   5. Result presentation
 - Modal states:
@@ -120,11 +120,11 @@ src/
   - Success
   - Partial success (failed list + retry)
   - Complete failure
-- Save location: `Documents/SnapShift/Converted/YYYY-MM-DD`
+- Save location: `Documents/SnapShift/Reduced/YYYY-MM-DD`
 
 ## 8. History Screen
 - Search + filter + grouped date sections
-- Conversion cards with type badge, time, image count, size, thumbnail row
+- Reduction batch cards with output badge, time, image count, savings, thumbnail row
 - Actions: View / Share / Delete
 - Swipe left delete, swipe right share
 - Filter sheet:
@@ -135,9 +135,9 @@ src/
 - Pull-to-refresh and infinite scroll
 
 ## 9. Settings Screen
-- Sections: Conversion, Storage, General, About, Advanced
-- Conversion:
-  - Output quality
+- Sections: Reduction, Storage, General, About, Advanced
+- Reduction:
+  - Reduction quality
   - Preserve metadata
   - Auto-save to Photos
   - File naming pattern
@@ -157,16 +157,16 @@ src/
 - Zoom/pan support
 - Top controls: close + actions
 - Bottom info bar: filename, format, dimensions, size
-- Quick actions: share, convert again, delete
+- Quick actions: share, reduce again, delete
 
-## 11. Batch Conversion Enhancements
+## 11. Batch Reduction Enhancements
 - Batch selection mode (long press to enter)
 - Selection header with count, cancel, select-all
-- Batch action bar: convert/share/delete
+- Batch action bar: reduce/share/delete
 - Batch results summary with success/failure/time stats
 
 ## 12. Quality Comparison Feature
-- Split-view original vs converted
+- Split-view original vs reduced
 - Adjustable divider (20%-80%)
 - Synchronized zoom/pan
 - Metrics: size reduction and quality score
@@ -199,7 +199,7 @@ src/
 
 ## 16. Error Handling
 - Permissions denied, unsupported/corrupt files, storage/memory constraints
-- Retry strategy for conversion failures
+- Retry strategy for reduction failures
 - Partial-success handling
 - Crash/interruption recovery with persisted queue state
 
@@ -232,7 +232,7 @@ src/
 ## 21. Analytics and Monitoring
 - Privacy-first event model
 - No personal image content collection
-- Conversion, settings, navigation, and error events
+- Reduction, settings, navigation, and error events
 - Performance metric tracking
 
 ## 22. Future Enhancements
@@ -241,7 +241,7 @@ src/
 - Cloud backup and iPad optimization
 
 ## 23. Development Roadmap
-1. Phase 1: Core conversion + baseline UX
+1. Phase 1: Core reduction + baseline UX
 2. Phase 2: Enhanced UX/animations/filters
 3. Phase 3: Advanced integrations/features
 4. Phase 4: Platform expansion

@@ -3,6 +3,7 @@ import { Modal, StyleSheet, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import type { ConversionResult } from '../../types/image';
 import { theme } from '../../theme';
+import { formatBytes } from '../../utils/formatters';
 import { AppText } from '../common/AppText';
 import { PrimaryButton } from '../common/PrimaryButton';
 
@@ -44,28 +45,32 @@ export const ConversionResultModal: React.FC<ConversionResultModalProps> = ({
   }
 
   const total = result.successful.length + result.failed.length;
+  const totalBefore = result.successful.reduce((sum, item) => sum + item.originalSize, 0);
+  const totalAfter = result.successful.reduce((sum, item) => sum + item.outputSize, 0);
+  const savedBytes = Math.max(totalBefore - totalAfter, 0);
+  const savedPercent = totalBefore > 0 ? Math.round((savedBytes / totalBefore) * 100) : 0;
 
   const visual = {
     success: {
       icon: 'check-circle',
       color: theme.colors.success,
-      title: 'Conversion Complete!',
-      subtitle: `${result.successful.length} images successfully converted to ${result.targetFormat.toUpperCase()}`,
+      title: 'Reduction Complete',
+      subtitle: `Saved ${formatBytes(savedBytes)} (${savedPercent}%) across ${result.successful.length} images`,
       background: theme.colors.successBackground,
     },
     partial: {
       icon: 'alert-triangle',
       color: theme.colors.warning,
-      title: `${result.successful.length} of ${total} images converted`,
-      subtitle: `${result.failed.length} images failed to convert`,
+      title: `${result.successful.length} of ${total} images reduced`,
+      subtitle: `${result.failed.length} images failed. Saved ${formatBytes(savedBytes)} so far`,
       background: theme.colors.warningBackground,
     },
     failure: {
       icon: 'x-circle',
       color: theme.colors.error,
-      title: 'Conversion Failed',
+      title: 'Reduction Failed',
       subtitle:
-        result.failed[0]?.reason ?? 'All files failed to convert due to an unknown error.',
+        result.failed[0]?.reason ?? 'All files failed due to an unknown error.',
       background: theme.colors.errorBackground,
     },
   }[state];
@@ -83,7 +88,7 @@ export const ConversionResultModal: React.FC<ConversionResultModalProps> = ({
           </AppText>
 
           <PrimaryButton
-            label="View Converted Images"
+            label="View Reduced Images"
             icon="folder-open"
             onPress={onViewResults}
             style={styles.button}
@@ -109,7 +114,7 @@ export const ConversionResultModal: React.FC<ConversionResultModalProps> = ({
           ) : null}
 
           <PrimaryButton
-            label="Convert More Images"
+            label="Reduce More Images"
             icon="plus"
             variant="secondary"
             onPress={onClose}

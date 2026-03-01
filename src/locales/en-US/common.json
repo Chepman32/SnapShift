@@ -9,8 +9,8 @@
     "apply": "Apply"
   },
   "tabs": {
-    "home": "Convert",
-    "history": "History",
+    "home": "Reduce",
+    "history": "Batches",
     "settings": "Settings"
   }
 }

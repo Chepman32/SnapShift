@@ -20,7 +20,7 @@ interface ImageDetailModalProps {
   visible: boolean;
   onClose: () => void;
   onDelete: (imageId: string) => void;
-  onConvertAgain: () => void;
+  onReduceAgain: () => void;
 }
 
 export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
@@ -28,7 +28,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
   visible,
   onClose,
   onDelete,
-  onConvertAgain,
+  onReduceAgain,
 }) => {
   if (!image) {
     return null;
@@ -93,10 +93,10 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
               <Feather name="share-2" size={22} color={theme.colors.white} />
             </PressableScale>
 
-            <PressableScale onPress={onConvertAgain} style={styles.convertButton}>
+            <PressableScale onPress={onReduceAgain} style={styles.convertButton}>
               <Feather name="repeat" size={18} color={theme.colors.white} />
               <AppText variant="bodyMedium" color={theme.colors.white} style={styles.convertText}>
-                Convert Again
+                Reduce Again
               </AppText>
             </PressableScale>
 

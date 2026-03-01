@@ -164,7 +164,7 @@ export const conversionService = {
         try {
           await CameraRoll.saveAsset(uri, { type: 'photo' });
         } catch {
-          // Non-fatal: users can still access converted files in app storage.
+          // Non-fatal: users can still access reduced files in app storage.
         }
       }),
     );

@@ -5,7 +5,7 @@ import { id } from '../../utils/id';
 
 const ROOT = `${RNFS.DocumentDirectoryPath}/SnapShift`;
 const ORIGINALS_DIR = `${ROOT}/Originals`;
-const CONVERTED_DIR = `${ROOT}/Converted`;
+const CONVERTED_DIR = `${ROOT}/Reduced`;
 const THUMBNAILS_DIR = `${ROOT}/Thumbnails`;
 const TEMP_DIR = `${ROOT}/Temp`;
 
@@ -66,7 +66,7 @@ export const fileSystemService = {
     let finalName = baseName;
     switch (settings.fileNamingPattern) {
       case 'suffix':
-        finalName = `${baseName}_converted`;
+        finalName = `${baseName}_reduced`;
         break;
       case 'timestamp':
         finalName = `${baseName}_${timestamp}`;

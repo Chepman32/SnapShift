@@ -1,10 +1,10 @@
 {
-  "title": "Conversion History",
-  "searchPlaceholder": "Search conversions...",
+  "title": "Reduction History",
+  "searchPlaceholder": "Search reduced batches...",
   "empty": {
-    "title": "No Conversion History",
-    "subtitle": "Converted images will appear here",
-    "cta": "Start Converting"
+    "title": "No Reduction History",
+    "subtitle": "Reduced image batches will appear here",
+    "cta": "Start Reducing"
   },
   "noResults": {
     "title": "No Results Found",

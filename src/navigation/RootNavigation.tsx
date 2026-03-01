@@ -23,8 +23,8 @@ const { width: screenWidth } = Dimensions.get('window');
 type TabId = 'home' | 'history' | 'settings';
 
 const tabs: { id: TabId; label: string; icon: string }[] = [
-  { id: 'home', label: 'Home', icon: 'home' },
-  { id: 'history', label: 'History', icon: 'clock' },
+  { id: 'home', label: 'Reduce', icon: 'zap' },
+  { id: 'history', label: 'Batches', icon: 'clock' },
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ];
 

@@ -1,13 +1,14 @@
 {
-  "title": "Convert Images",
-  "subtitle": "Choose format and select images",
+  "title": "Bulk Image Reducer",
+  "subtitle": "Select many photos and shrink total size fast",
   "empty": {
-    "title": "Tap to add images",
-    "subtitle": "Or drag and drop files here",
+    "title": "Add photos to reduce",
+    "subtitle": "Pick a batch and optimize in one run",
     "cta": "Choose Images"
   },
-  "convertButton": "Convert {{count}} Images",
-  "converting": "Converting...",
+  "presetTitle": "Reduction Mode",
+  "reduceButton": "Reduce {{count}} Images",
+  "reducing": "Reducing...",
   "addMore": "Add More",
   "batch": {
     "selected": "{{count}} Selected",

@@ -19,7 +19,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import type { Asset } from 'react-native-image-picker';
 import { theme } from '../../theme';
-import { CONVERSIONS, detectFormatFromMime, parseImageFormatFromName } from '../../utils/formats';
+import {
+  CONVERSIONS,
+  detectFormatFromMime,
+  getConversionPresetMeta,
+  parseImageFormatFromName,
+} from '../../utils/formats';
 import { id } from '../../utils/id';
 import type { ConvertedImage, HistoryItem, SelectedImage } from '../../types/image';
 import { useConversionStore } from '../../store/useConversionStore';
@@ -162,7 +167,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
     [currentImageId, selectedImages],
   );
 
-  const canConvert = batchMode ? selectedBatchCount > 0 : selectedImages.length > 0;
+  const canReduce = batchMode ? selectedBatchCount > 0 : selectedImages.length > 0;
+  const selectedModeMeta = useMemo(
+    () => getConversionPresetMeta(selectedConversion.id),
+    [selectedConversion.id],
+  );
 
   const data = useMemo<GridItem[]>(() => {
     return [...selectedImages, { id: 'add-card', add: true }];
@@ -218,7 +227,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
     }
 
     await Share.share({
-      title: 'SnapShift Images',
+      title: 'SnapShift Reduced Batch',
       message: targets.map(item => item.fileName).join(', '),
       url: targets[0]?.uri,
     });
@@ -251,7 +260,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
       }
 
       startConversion();
-      analytics.track('conversion_started', {
+      analytics.track('reduction_started', {
+        mode: selectedConversion.id,
         source: selectedConversion.source,
         target: selectedConversion.target,
         imageCount: targets.length,
@@ -298,7 +308,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
       }
 
       haptics.trigger(conversionResult.failed.length > 0 ? 'warning' : 'success');
-      analytics.track('conversion_completed', {
+      analytics.track('reduction_completed', {
+        mode: selectedConversion.id,
         successful: conversionResult.successful.length,
         failed: conversionResult.failed.length,
       });
@@ -307,11 +318,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
         haptics.trigger('warning');
         clearResult();
         Alert.alert(t('errors:conversionCancelled'));
-        analytics.track('conversion_cancelled');
+        analytics.track('reduction_cancelled');
       } else {
         haptics.trigger('error');
         Alert.alert(t('errors:conversionFailed'));
-        analytics.track('conversion_failed', {
+        analytics.track('reduction_failed', {
+          mode: selectedConversion.id,
           reason: error instanceof Error ? error.message : 'unknown',
         });
       }
@@ -396,6 +408,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
       </LinearGradient>
 
       <View style={styles.formatZone}>
+        <View style={styles.modeHeader}>
+          <AppText variant="bodyMedium">{t('home:presetTitle')}</AppText>
+          <AppText variant="captionLarge" color={theme.colors.gray600}>
+            {selectedModeMeta.subtitle}
+          </AppText>
+        </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.formatContent}>
           {CONVERSIONS.map(conversion => (
             <FormatCard
@@ -459,36 +477,36 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
           <View style={styles.batchActions}>
             <PressableScale
               onPress={handleConvert}
-              style={[styles.batchButton, !canConvert && styles.batchButtonDisabled]}
-              disabled={!canConvert}
+              style={[styles.batchButton, !canReduce && styles.batchButtonDisabled]}
+              disabled={!canReduce}
             >
-              <Feather name="zap" size={20} color={canConvert ? theme.colors.primary : theme.colors.gray500} />
+              <Feather name="zap" size={20} color={canReduce ? theme.colors.primary : theme.colors.gray500} />
               <AppText
                 variant="captionLarge"
-                color={canConvert ? theme.colors.primary : theme.colors.gray500}
+                color={canReduce ? theme.colors.primary : theme.colors.gray500}
               >
-                Convert ({selectedBatchCount})
+                Reduce ({selectedBatchCount})
               </AppText>
             </PressableScale>
 
             <PressableScale
               onPress={shareSelected}
-              style={[styles.batchButton, !canConvert && styles.batchButtonDisabled]}
-              disabled={!canConvert}
+              style={[styles.batchButton, !canReduce && styles.batchButtonDisabled]}
+              disabled={!canReduce}
             >
-              <Feather name="share-2" size={20} color={canConvert ? theme.colors.gray700 : theme.colors.gray500} />
-              <AppText variant="captionLarge" color={canConvert ? theme.colors.gray700 : theme.colors.gray500}>
+              <Feather name="share-2" size={20} color={canReduce ? theme.colors.gray700 : theme.colors.gray500} />
+              <AppText variant="captionLarge" color={canReduce ? theme.colors.gray700 : theme.colors.gray500}>
                 Share
               </AppText>
             </PressableScale>
 
             <PressableScale
               onPress={deleteSelectedBatch}
-              style={[styles.batchButton, !canConvert && styles.batchButtonDisabled]}
-              disabled={!canConvert}
+              style={[styles.batchButton, !canReduce && styles.batchButtonDisabled]}
+              disabled={!canReduce}
             >
-              <Feather name="trash-2" size={20} color={canConvert ? theme.colors.error : theme.colors.gray500} />
-              <AppText variant="captionLarge" color={canConvert ? theme.colors.error : theme.colors.gray500}>
+              <Feather name="trash-2" size={20} color={canReduce ? theme.colors.error : theme.colors.gray500} />
+              <AppText variant="captionLarge" color={canReduce ? theme.colors.error : theme.colors.gray500}>
                 Delete
               </AppText>
             </PressableScale>
@@ -497,14 +515,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
           <PrimaryButton
             label={
               isConverting
-                ? t('home:converting')
-                : t('home:convertButton', {
+                ? t('home:reducing')
+                : t('home:reduceButton', {
                     count: selectedImages.length,
                   })
             }
             icon={isConverting ? undefined : 'zap'}
             loading={isConverting}
-            disabled={!canConvert}
+            disabled={!canReduce}
             onPress={handleConvert}
           />
         )}
@@ -534,7 +552,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
           removeImage(imageId);
           setDetailImage(undefined);
         }}
-        onConvertAgain={() => {
+        onReduceAgain={() => {
           setDetailImage(undefined);
           handleConvert();
         }}
@@ -583,8 +601,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
   },
   formatZone: {
-    height: 140,
+    height: 176,
     paddingVertical: theme.spacing.md,
+  },
+  modeHeader: {
+    paddingHorizontal: theme.spacing.lg,
+    rowGap: 4,
+    marginBottom: theme.spacing.xs,
   },
   formatContent: {
     paddingHorizontal: theme.spacing.lg,

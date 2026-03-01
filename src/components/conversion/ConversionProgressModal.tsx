@@ -41,13 +41,13 @@ export const ConversionProgressModal: React.FC<ConversionProgressModalProps> = (
   const handleCancel = () => {
     setConfirmingCancel(true);
     Alert.alert(
-      'Cancel Conversion?',
+      'Cancel Reduction?',
       progress
-        ? `${progress.completed} of ${progress.total} images have been processed. Progress will be lost.`
-        : 'Stop this conversion?',
+        ? `${progress.completed} of ${progress.total} images have been reduced. Progress will be lost.`
+        : 'Stop this reduction?',
       [
         {
-          text: 'Keep Converting',
+          text: 'Keep Reducing',
           style: 'cancel',
           onPress: () => setConfirmingCancel(false),
         },
@@ -83,8 +83,8 @@ export const ConversionProgressModal: React.FC<ConversionProgressModalProps> = (
 
           <AppText variant="bodyLarge" style={styles.currentText}>
             {progress
-              ? `Converting image ${progress.completed + 1} of ${progress.total}`
-              : 'Preparing conversion...'}
+              ? `Reducing image ${progress.completed + 1} of ${progress.total}`
+              : 'Preparing reduction...'}
           </AppText>
 
           <AppText variant="headlineLarge" color={theme.colors.primary} style={styles.percentText}>
@@ -100,7 +100,7 @@ export const ConversionProgressModal: React.FC<ConversionProgressModalProps> = (
           </View>
 
           <PrimaryButton
-            label={confirmingCancel ? 'Cancelling...' : 'Cancel Conversion'}
+            label={confirmingCancel ? 'Cancelling...' : 'Cancel Reduction'}
             icon="x-circle"
             variant="secondary"
             onPress={handleCancel}

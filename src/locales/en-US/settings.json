@@ -1,14 +1,14 @@
 {
   "title": "Settings",
   "sections": {
-    "conversion": "Conversion",
+    "conversion": "Reduction",
     "storage": "Storage",
     "general": "General",
     "about": "About",
     "advanced": "Advanced"
   },
   "rows": {
-    "quality": "Output Quality",
+    "quality": "Reduction Quality",
     "metadata": "Preserve Metadata",
     "autoSave": "Auto-Save to Photos",
     "naming": "File Naming",

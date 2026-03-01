@@ -63,7 +63,7 @@ export const QualityComparisonModal: React.FC<QualityComparisonModalProps> = ({
           </View>
           <View style={styles.labelBubble}>
             <AppText variant="captionLarge" color={theme.colors.white}>
-              Converted • {formatBytes(converted.size)}
+              Reduced • {formatBytes(converted.size)}
             </AppText>
           </View>
         </View>
