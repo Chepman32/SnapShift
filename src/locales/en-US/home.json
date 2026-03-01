@@ -1,0 +1,17 @@
+{
+  "title": "Convert Images",
+  "subtitle": "Choose format and select images",
+  "empty": {
+    "title": "Tap to add images",
+    "subtitle": "Or drag and drop files here",
+    "cta": "Choose Images"
+  },
+  "convertButton": "Convert {{count}} Images",
+  "converting": "Converting...",
+  "addMore": "Add More",
+  "batch": {
+    "selected": "{{count}} Selected",
+    "selectAll": "All",
+    "cancel": "Cancel"
+  }
+}

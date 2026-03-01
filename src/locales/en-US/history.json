@@ -1,0 +1,23 @@
+{
+  "title": "Conversion History",
+  "searchPlaceholder": "Search conversions...",
+  "empty": {
+    "title": "No Conversion History",
+    "subtitle": "Converted images will appear here",
+    "cta": "Start Converting"
+  },
+  "noResults": {
+    "title": "No Results Found",
+    "subtitle": "Try adjusting your search"
+  },
+  "actions": {
+    "view": "View",
+    "share": "Share",
+    "delete": "Delete"
+  },
+  "filters": {
+    "title": "Filter History",
+    "apply": "Apply Filters",
+    "clear": "Clear All Filters"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "appName": "SnapShift",
+  "buttons": {
+    "cancel": "Cancel",
+    "done": "Done",
+    "save": "Save",
+    "skip": "Skip",
+    "clear": "Clear",
+    "apply": "Apply"
+  },
+  "tabs": {
+    "home": "Convert",
+    "history": "History",
+    "settings": "Settings"
+  }
+}

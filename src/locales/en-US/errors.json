@@ -1,0 +1,12 @@
+{
+  "insufficientStorage": {
+    "title": "Insufficient Storage",
+    "message": "You need at least {{required}} free space to convert these images."
+  },
+  "permission": {
+    "title": "Photo Access Required",
+    "message": "Allow photo library access to select and save images."
+  },
+  "conversionFailed": "Conversion failed",
+  "conversionCancelled": "Conversion cancelled"
+}

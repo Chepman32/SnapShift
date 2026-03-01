@@ -1,0 +1,579 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Alert,
+  Linking,
+  ScrollView,
+  Share,
+  StyleSheet,
+  View,
+} from 'react-native';
+import BottomSheet, { BottomSheetBackdrop, BottomSheetView } from '@gorhom/bottom-sheet';
+import Feather from 'react-native-vector-icons/Feather';
+import RNFS from 'react-native-fs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import { theme } from '../../theme';
+import { AppText } from '../../components/common/AppText';
+import { SectionHeader } from '../../components/common/SectionHeader';
+import { SettingRow } from '../../components/common/SettingRow';
+import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { PressableScale } from '../../components/common/PressableScale';
+import { useSettingsStore } from '../../store/useSettingsStore';
+import { useHistoryStore } from '../../store/useHistoryStore';
+import { fileSystemService } from '../../services/file-system/fileSystemService';
+import { QUALITY_LABELS } from '../../utils/quality';
+import type { AppSettings } from '../../types/image';
+import { formatBytes } from '../../utils/formatters';
+import { analytics } from '../../services/analytics/analyticsService';
+
+interface SettingsScreenProps {
+  active: boolean;
+}
+
+type SettingsSheetMode = 'quality' | 'naming' | 'appearance' | null;
+
+export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
+  const { t } = useTranslation(['settings']);
+  const insets = useSafeAreaInsets();
+  const [storage, setStorage] = useState({
+    originalsSize: 0,
+    convertedSize: 0,
+    cacheSize: 0,
+    tempSize: 0,
+    totalSize: 0,
+  });
+  const [sheetMode, setSheetMode] = useState<SettingsSheetMode>(null);
+
+  const settings = useSettingsStore(state => state.settings);
+  const updateSettings = useSettingsStore(state => state.updateSettings);
+  const resetSettings = useSettingsStore(state => state.resetSettings);
+  const clearHistory = useHistoryStore(state => state.clearHistory);
+  const history = useHistoryStore(state => state.history);
+
+  const bottomSheetRef = useRef<BottomSheet>(null);
+  const snapPoints = useMemo(() => ['40%'], []);
+
+  useEffect(() => {
+    if (active) {
+      analytics.track('screen_viewed', { screen: 'settings' });
+    }
+  }, [active]);
+
+  useEffect(() => {
+    const loadStorage = async () => {
+      const usage = await fileSystemService.getStorageUsage();
+      setStorage(usage);
+    };
+
+    loadStorage();
+  }, [history.length]);
+
+  const openSheet = (mode: SettingsSheetMode) => {
+    setSheetMode(mode);
+    requestAnimationFrame(() => {
+      bottomSheetRef.current?.expand();
+    });
+  };
+
+  const closeSheet = () => {
+    bottomSheetRef.current?.close();
+    setSheetMode(null);
+  };
+
+  const clearCache = async () => {
+    Alert.alert('Clear Cache?', `This will free up ${formatBytes(storage.cacheSize)}.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Clear',
+        style: 'destructive',
+        onPress: async () => {
+          await fileSystemService.clearThumbnailCache();
+          const usage = await fileSystemService.getStorageUsage();
+          setStorage(usage);
+        },
+      },
+    ]);
+  };
+
+  const exportHistory = async () => {
+    const header = 'id,sourceFormat,targetFormat,totalImages,successCount,failedCount,totalSizeBefore,totalSizeAfter,createdAt\n';
+    const rows = history
+      .map(
+        item =>
+          `${item.id},${item.sourceFormat},${item.targetFormat},${item.totalImages},${item.successCount},${item.failedCount},${item.totalSizeBefore},${item.totalSizeAfter},${item.createdAt}`,
+      )
+      .join('\n');
+
+    const csv = `${header}${rows}`;
+    const path = `${RNFS.TemporaryDirectoryPath}/snapshift-history-${Date.now()}.csv`;
+    await RNFS.writeFile(path, csv, 'utf8');
+
+    await Share.share({
+      title: 'SnapShift Conversion History',
+      url: `file://${path}`,
+    });
+  };
+
+  const deleteAllHistory = () => {
+    Alert.alert(
+      'Delete All History?',
+      'This action cannot be undone. All conversion records will be permanently deleted.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => clearHistory(),
+        },
+      ],
+    );
+  };
+
+  const renderQualitySheet = () => {
+    const options: AppSettings['quality'][] = ['low', 'medium', 'high', 'maximum'];
+    return (
+      <BottomSheetView style={styles.sheetContent}>
+        <AppText variant="headlineMedium">Output Quality</AppText>
+        <View style={styles.sheetOptions}>
+          {options.map(option => {
+            const selected = settings.quality === option;
+            return (
+              <PressableScale
+                key={option}
+                onPress={() => {
+                  updateSettings({ quality: option });
+                  closeSheet();
+                }}
+                style={[
+                  styles.optionRow,
+                  selected && { backgroundColor: theme.colors.primarySubtle, borderColor: theme.colors.primary },
+                ]}
+              >
+                <AppText variant="bodyMedium">{QUALITY_LABELS[option]}</AppText>
+                <AppText variant="captionLarge" color={theme.colors.gray600}>
+                  {option === 'low'
+                    ? 'Smaller files'
+                    : option === 'maximum'
+                      ? 'Largest files'
+                      : 'Balanced quality'}
+                </AppText>
+              </PressableScale>
+            );
+          })}
+        </View>
+      </BottomSheetView>
+    );
+  };
+
+  const renderNamingSheet = () => {
+    const options: AppSettings['fileNamingPattern'][] = [
+      'keep-original',
+      'suffix',
+      'timestamp',
+      'custom',
+    ];
+
+    const labels: Record<AppSettings['fileNamingPattern'], string> = {
+      'keep-original': 'Keep Original Name',
+      suffix: 'Add Suffix (_converted)',
+      timestamp: 'Add Timestamp',
+      custom: 'Custom Pattern',
+    };
+
+    return (
+      <BottomSheetView style={styles.sheetContent}>
+        <AppText variant="headlineMedium">File Naming</AppText>
+        <View style={styles.sheetOptions}>
+          {options.map(option => {
+            const selected = settings.fileNamingPattern === option;
+            return (
+              <PressableScale
+                key={option}
+                onPress={() => {
+                  updateSettings({ fileNamingPattern: option });
+                  closeSheet();
+                }}
+                style={[
+                  styles.optionRow,
+                  selected && { backgroundColor: theme.colors.primarySubtle, borderColor: theme.colors.primary },
+                ]}
+              >
+                <AppText variant="bodyMedium">{labels[option]}</AppText>
+                <AppText variant="captionLarge" color={theme.colors.gray600}>
+                  {option === 'custom'
+                    ? settings.customPattern
+                    : option === 'suffix'
+                      ? 'photo_converted.jpg'
+                      : option === 'timestamp'
+                        ? 'photo_1700000000.jpg'
+                        : 'photo.jpg'}
+                </AppText>
+              </PressableScale>
+            );
+          })}
+        </View>
+      </BottomSheetView>
+    );
+  };
+
+  const renderAppearanceSheet = () => {
+    const options: AppSettings['theme'][] = ['light', 'dark', 'system'];
+
+    return (
+      <BottomSheetView style={styles.sheetContent}>
+        <AppText variant="headlineMedium">Appearance</AppText>
+        <View style={styles.sheetOptions}>
+          {options.map(option => {
+            const selected = settings.theme === option;
+            return (
+              <PressableScale
+                key={option}
+                onPress={() => {
+                  updateSettings({ theme: option });
+                  closeSheet();
+                }}
+                style={[
+                  styles.optionRow,
+                  selected && { backgroundColor: theme.colors.primarySubtle, borderColor: theme.colors.primary },
+                ]}
+              >
+                <AppText variant="bodyMedium">
+                  {option === 'system'
+                    ? 'Automatic'
+                    : option[0].toUpperCase() + option.slice(1)}
+                </AppText>
+              </PressableScale>
+            );
+          })}
+        </View>
+      </BottomSheetView>
+    );
+  };
+
+  const renderSheetContent = (): React.ReactNode => {
+    switch (sheetMode) {
+      case 'quality':
+        return renderQualitySheet();
+      case 'naming':
+        return renderNamingSheet();
+      case 'appearance':
+        return renderAppearanceSheet();
+      case null:
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <View style={[styles.header, { paddingTop: insets.top + theme.spacing.md }]}> 
+        <AppText variant="displayMedium">{t('settings:title')}</AppText>
+      </View>
+
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={{
+          paddingHorizontal: theme.spacing.lg,
+          paddingBottom: insets.bottom + 120,
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        <SectionHeader title={t('settings:sections.conversion')} />
+        <View style={styles.card}>
+          <SettingRow
+            icon="sliders"
+            title={t('settings:rows.quality')}
+            subtitle={QUALITY_LABELS[settings.quality]}
+            onPress={() => openSheet('quality')}
+          />
+
+          <SettingRow
+            icon="info"
+            title={t('settings:rows.metadata')}
+            subtitle="Keep EXIF data in converted images"
+            toggleValue={settings.preserveMetadata}
+            onToggle={value => updateSettings({ preserveMetadata: value })}
+          />
+
+          <SettingRow
+            icon="image"
+            iconColor={theme.formatColors.png}
+            title={t('settings:rows.autoSave')}
+            subtitle="Automatically save converted images to photo library"
+            toggleValue={settings.autoSaveToPhotos}
+            onToggle={value => updateSettings({ autoSaveToPhotos: value })}
+          />
+
+          <SettingRow
+            icon="file-text"
+            iconColor={theme.formatColors.webp}
+            title={t('settings:rows.naming')}
+            subtitle={settings.fileNamingPattern}
+            onPress={() => openSheet('naming')}
+            isLast
+          />
+        </View>
+
+        <SectionHeader title={t('settings:sections.storage')} />
+        <View style={styles.card}>
+          <View style={styles.storageCard}>
+            <Feather name="hard-drive" size={48} color={theme.colors.primary} />
+            <AppText variant="bodySmall" color={theme.colors.gray600} style={styles.storageLabel}>
+              App Storage
+            </AppText>
+            <AppText variant="headlineLarge" style={styles.storageValue}>
+              {formatBytes(storage.totalSize)} used
+            </AppText>
+            <View style={styles.storageBar}>
+              <View
+                style={[
+                  styles.storageSegment,
+                  {
+                    width:
+                      storage.totalSize === 0
+                        ? '0%'
+                        : `${(storage.originalsSize / storage.totalSize) * 100}%`,
+                    backgroundColor: theme.colors.primary,
+                  },
+                ]}
+              />
+              <View
+                style={[
+                  styles.storageSegment,
+                  {
+                    width:
+                      storage.totalSize === 0
+                        ? '0%'
+                        : `${(storage.convertedSize / storage.totalSize) * 100}%`,
+                    backgroundColor: theme.formatColors.png,
+                  },
+                ]}
+              />
+              <View
+                style={[
+                  styles.storageSegment,
+                  {
+                    width:
+                      storage.totalSize === 0
+                        ? '0%'
+                        : `${(storage.cacheSize / storage.totalSize) * 100}%`,
+                    backgroundColor: theme.colors.gray400,
+                  },
+                ]}
+              />
+            </View>
+
+            <View style={styles.legendRow}>
+              <AppText variant="captionSmall">Originals {formatBytes(storage.originalsSize)}</AppText>
+              <AppText variant="captionSmall">Converted {formatBytes(storage.convertedSize)}</AppText>
+              <AppText variant="captionSmall">Cache {formatBytes(storage.cacheSize)}</AppText>
+            </View>
+
+            <PrimaryButton
+              label={t('settings:rows.clearCache')}
+              icon="trash-2"
+              variant="secondary"
+              onPress={clearCache}
+              style={styles.clearCacheButton}
+            />
+          </View>
+        </View>
+
+        <SectionHeader title={t('settings:sections.general')} />
+        <View style={styles.card}>
+          <SettingRow
+            icon="smartphone"
+            iconColor={theme.formatColors.heic}
+            title={t('settings:rows.haptics')}
+            subtitle="Vibration for interactions"
+            toggleValue={settings.hapticsEnabled}
+            onToggle={value => updateSettings({ hapticsEnabled: value })}
+          />
+
+          <SettingRow
+            icon="volume-2"
+            iconColor={theme.formatColors.heic}
+            title={t('settings:rows.sounds')}
+            subtitle="Audio feedback for actions"
+            toggleValue={settings.soundEnabled}
+            onToggle={value => updateSettings({ soundEnabled: value })}
+          />
+
+          <SettingRow
+            icon="moon"
+            iconColor={theme.colors.primary}
+            title={t('settings:rows.appearance')}
+            subtitle={settings.theme}
+            onPress={() => openSheet('appearance')}
+            isLast
+          />
+        </View>
+
+        <SectionHeader title={t('settings:sections.about')} />
+        <View style={styles.card}>
+          <SettingRow
+            icon="star"
+            iconColor={theme.colors.warning}
+            title="Rate SnapShift"
+            subtitle="Leave a review on the App Store"
+            onPress={() => Linking.openURL('https://apps.apple.com')}
+          />
+
+          <SettingRow
+            icon="shield"
+            iconColor={theme.colors.success}
+            title="Privacy Policy"
+            subtitle="How we handle your data"
+            onPress={() => Linking.openURL('https://example.com/privacy')}
+          />
+
+          <SettingRow
+            icon="file-text"
+            iconColor={theme.colors.info}
+            title="Terms of Service"
+            onPress={() => Linking.openURL('https://example.com/terms')}
+          />
+
+          <SettingRow
+            icon="code"
+            iconColor={theme.colors.gray700}
+            title="Open Source Licenses"
+            onPress={() => Linking.openURL('https://github.com')}
+            isLast
+          />
+        </View>
+
+        <SectionHeader title={t('settings:sections.advanced')} />
+        <View style={styles.card}>
+          <SettingRow
+            icon="rotate-ccw"
+            iconColor={theme.colors.warning}
+            title={t('settings:rows.resetSettings')}
+            subtitle="Restore default settings"
+            onPress={() => {
+              Alert.alert('Reset All Settings?', 'Your converted images will not be affected.', [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Reset',
+                  style: 'destructive',
+                  onPress: () => resetSettings(),
+                },
+              ]);
+            }}
+          />
+
+          <SettingRow
+            icon="download"
+            iconColor={theme.formatColors.webp}
+            title={t('settings:rows.exportHistory')}
+            subtitle="Save conversion history as CSV"
+            onPress={exportHistory}
+          />
+
+          <SettingRow
+            icon="trash-2"
+            iconColor={theme.colors.error}
+            title={t('settings:rows.deleteAllHistory')}
+            subtitle="Permanently remove all conversion records"
+            onPress={deleteAllHistory}
+            isLast
+          />
+        </View>
+      </ScrollView>
+
+      <BottomSheet
+        ref={bottomSheetRef}
+        index={-1}
+        snapPoints={snapPoints}
+        enablePanDownToClose
+        onClose={() => setSheetMode(null)}
+        backdropComponent={props => <BottomSheetBackdrop {...props} opacity={0.35} />}
+        backgroundStyle={styles.sheetBackground}
+        handleIndicatorStyle={styles.sheetHandle}
+      >
+        {renderSheetContent()}
+      </BottomSheet>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: theme.colors.gray50,
+  },
+  header: {
+    backgroundColor: theme.colors.white,
+    paddingHorizontal: theme.spacing.lg,
+    paddingBottom: theme.spacing.md,
+    ...theme.shadows.level1,
+  },
+  scroll: {
+    flex: 1,
+  },
+  card: {
+    backgroundColor: theme.colors.white,
+    borderRadius: theme.radius.lg,
+    overflow: 'hidden',
+    marginBottom: theme.spacing.md,
+    ...theme.shadows.level2,
+  },
+  storageCard: {
+    padding: theme.spacing.lg,
+    alignItems: 'center',
+  },
+  storageLabel: {
+    marginTop: theme.spacing.sm,
+  },
+  storageValue: {
+    marginTop: theme.spacing.xs,
+  },
+  storageBar: {
+    width: '100%',
+    marginTop: theme.spacing.md,
+    height: 8,
+    borderRadius: theme.radius.circular,
+    overflow: 'hidden',
+    backgroundColor: theme.colors.gray200,
+    flexDirection: 'row',
+  },
+  storageSegment: {
+    height: '100%',
+  },
+  legendRow: {
+    width: '100%',
+    marginTop: theme.spacing.sm,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  clearCacheButton: {
+    marginTop: theme.spacing.md,
+    width: '100%',
+    height: 52,
+    borderRadius: theme.radius.md,
+  },
+  sheetBackground: {
+    backgroundColor: theme.colors.white,
+    borderTopLeftRadius: theme.radius.xl,
+    borderTopRightRadius: theme.radius.xl,
+  },
+  sheetHandle: {
+    width: 40,
+    backgroundColor: theme.colors.gray300,
+  },
+  sheetContent: {
+    flex: 1,
+    paddingHorizontal: theme.spacing.lg,
+    paddingBottom: theme.spacing.lg,
+  },
+  sheetOptions: {
+    marginTop: theme.spacing.md,
+    rowGap: theme.spacing.sm,
+  },
+  optionRow: {
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.gray200,
+    padding: theme.spacing.md,
+  },
+});

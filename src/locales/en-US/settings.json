@@ -1,0 +1,23 @@
+{
+  "title": "Settings",
+  "sections": {
+    "conversion": "Conversion",
+    "storage": "Storage",
+    "general": "General",
+    "about": "About",
+    "advanced": "Advanced"
+  },
+  "rows": {
+    "quality": "Output Quality",
+    "metadata": "Preserve Metadata",
+    "autoSave": "Auto-Save to Photos",
+    "naming": "File Naming",
+    "haptics": "Haptic Feedback",
+    "sounds": "Sound Effects",
+    "appearance": "Appearance",
+    "clearCache": "Clear Cache",
+    "exportHistory": "Export History",
+    "resetSettings": "Reset Settings",
+    "deleteAllHistory": "Delete All History"
+  }
+}
