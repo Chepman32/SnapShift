@@ -601,7 +601,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
   },
   formatZone: {
-    height: 176,
+    height: 208,
     paddingVertical: theme.spacing.md,
   },
   modeHeader: {

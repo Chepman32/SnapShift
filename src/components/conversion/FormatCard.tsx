@@ -55,10 +55,10 @@ export const FormatCard: React.FC<FormatCardProps> = ({ conversion, selected, on
 const styles = StyleSheet.create({
   card: {
     width: 190,
-    height: 128,
+    minHeight: 156,
     borderRadius: theme.radius.lg,
     borderWidth: 2,
-    padding: theme.spacing.sm,
+    padding: theme.spacing.md,
     marginRight: theme.spacing.sm,
     justifyContent: 'space-between',
     ...theme.shadows.level2,
