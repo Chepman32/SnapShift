@@ -30,6 +30,8 @@ const tabs: { id: TabId; label: string; icon: string }[] = [
 
 export const RootNavigation: React.FC = () => {
   const insets = useSafeAreaInsets();
+  const tabBarBottomInset = insets.bottom > 0 ? insets.bottom : theme.spacing.sm;
+  const tabBarHeight = 56 + tabBarBottomInset;
   const [activeIndex, setActiveIndex] = useState(0);
   const tabProgress = useSharedValue(0);
   const dragX = useSharedValue(0);
@@ -90,7 +92,7 @@ export const RootNavigation: React.FC = () => {
         </Animated.View>
       </GestureDetector>
 
-	      <View style={[styles.tabBar, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}> 
+      <View style={[styles.tabBar, { height: tabBarHeight, paddingBottom: tabBarBottomInset }]}>
 	        <Animated.View style={[styles.indicator, indicatorStyle, { width: screenWidth / tabs.length - 16 }]} />
 	        {tabs.map((tab, index) => {
 	          return (
@@ -103,7 +105,7 @@ export const RootNavigation: React.FC = () => {
 	              >
 	                <Feather
 	                  name={tab.icon}
-	                  size={22}
+	                  size={20}
 	                  color={activeIndex === index ? theme.colors.primary : theme.colors.gray600}
 	                />
 	                <AppText
@@ -136,20 +138,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tabBar: {
-    height: 80,
     backgroundColor: theme.colors.white,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: theme.colors.gray200,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: theme.spacing.xs,
+    paddingTop: theme.spacing.xxs,
     ...theme.shadows.level3,
   },
   indicator: {
     position: 'absolute',
-    top: 10,
+    top: 6,
     left: 8,
-    height: 48,
+    height: 40,
     borderRadius: theme.radius.circular,
     backgroundColor: theme.colors.primarySubtle,
   },
@@ -157,7 +158,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    height: 64,
+    height: 48,
   },
   tabContent: {
     alignItems: 'center',

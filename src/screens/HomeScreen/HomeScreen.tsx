@@ -42,6 +42,7 @@ import { AddMoreCard } from '../../components/conversion/AddMoreCard';
 import { ImageGridCard } from '../../components/conversion/ImageGridCard';
 import { ConversionProgressModal } from '../../components/conversion/ConversionProgressModal';
 import { ConversionResultModal } from '../../components/conversion/ConversionResultModal';
+import { ExportDestinationModal } from '../../components/conversion/ExportDestinationModal';
 import { ImageDetailModal } from '../../components/conversion/ImageDetailModal';
 import { QualityComparisonModal } from '../../components/conversion/QualityComparisonModal';
 import { useHaptics } from '../../hooks/useHaptics';
@@ -52,6 +53,7 @@ type AddMoreGridItem = {
 };
 
 type GridItem = SelectedImage | AddMoreGridItem;
+type ExportDestination = 'gallery' | 'files';
 
 interface HomeScreenProps {
   active: boolean;
@@ -143,6 +145,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
 
   const [detailImage, setDetailImage] = useState<SelectedImage | undefined>();
   const [showComparison, setShowComparison] = useState(false);
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [lastExportDestination, setLastExportDestination] = useState<ExportDestination>('gallery');
   const [comparisonPair, setComparisonPair] = useState<{
     original: SelectedImage;
     converted: SelectedImage;
@@ -239,13 +243,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
     setBatchMode(false);
   };
 
-  const handleConvert = async () => {
+  const handleConvert = async (destination: ExportDestination = 'gallery') => {
     const targets = batchMode ? selectedImages.filter(item => item.selected) : selectedImages;
     if (targets.length === 0) {
       return;
     }
 
     try {
+      setShowExportModal(false);
       await conversionService.validateSelection(targets);
       const required = conversionService.estimateRequiredStorage(targets);
       const hasStorage = await conversionService.checkAvailableStorage(required);
@@ -277,6 +282,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
           onCurrentImage: setCurrentImage,
         },
         abortRef.current.signal,
+        {
+          saveToPhotos: destination === 'gallery',
+        },
       );
 
       setResult(conversionResult);
@@ -305,6 +313,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
             converted: firstConverted,
           });
         }
+
+        if (destination === 'files') {
+          const firstUri = conversionResult.successful[0]?.outputUri;
+          if (firstUri) {
+            try {
+              await Share.share({
+                title: 'SnapShift Reduced Images',
+                message: `Reduced ${conversionResult.successful.length} images. Choose "Save to Files" to export.`,
+                url: firstUri,
+              });
+            } catch {
+              // Share sheet cancellation or failure is non-fatal.
+            }
+          }
+        }
       }
 
       haptics.trigger(conversionResult.failed.length > 0 ? 'warning' : 'success');
@@ -330,6 +353,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
     }
   };
 
+  const promptExportDestination = () => {
+    if (!canReduce || isConverting) {
+      return;
+    }
+    setShowExportModal(true);
+  };
+
   const cancelConversion = () => {
     abortRef.current?.abort();
   };
@@ -353,7 +383,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
     }
 
     clearResult();
-    await handleConvert();
+    await handleConvert(lastExportDestination);
   };
 
   return (
@@ -476,7 +506,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
         {batchMode ? (
           <View style={styles.batchActions}>
             <PressableScale
-              onPress={handleConvert}
+              onPress={promptExportDestination}
               style={[styles.batchButton, !canReduce && styles.batchButtonDisabled]}
               disabled={!canReduce}
             >
@@ -523,10 +553,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
             icon={isConverting ? undefined : 'zap'}
             loading={isConverting}
             disabled={!canReduce}
-            onPress={handleConvert}
+            onPress={promptExportDestination}
           />
         )}
       </View>
+
+      <ExportDestinationModal
+        visible={showExportModal}
+        onClose={() => setShowExportModal(false)}
+        onSelectGallery={() => {
+          setLastExportDestination('gallery');
+          handleConvert('gallery');
+        }}
+        onSelectFiles={() => {
+          setLastExportDestination('files');
+          handleConvert('files');
+        }}
+      />
 
       <ConversionProgressModal
         visible={isConverting}
@@ -554,7 +597,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
         }}
         onReduceAgain={() => {
           setDetailImage(undefined);
-          handleConvert();
+          promptExportDestination();
         }}
       />
 

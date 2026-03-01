@@ -17,6 +17,10 @@ export interface ConversionCallbacks {
   onCurrentImage?: (imageId: string) => void;
 }
 
+export interface ConversionOptions {
+  saveToPhotos?: boolean;
+}
+
 const nowIso = (): string => new Date().toISOString();
 
 const calculateThroughput = (completed: number, startedAt: number): number => {
@@ -66,6 +70,7 @@ export const conversionService = {
     settings: AppSettings,
     callbacks?: ConversionCallbacks,
     signal?: AbortSignal,
+    options?: ConversionOptions,
   ): Promise<ConversionResult> => {
     const conversionId = id('conversion');
     const startedAtMs = Date.now();
@@ -151,7 +156,8 @@ export const conversionService = {
       failed,
     };
 
-    if (settings.autoSaveToPhotos && successful.length > 0) {
+    const shouldSaveToPhotos = options?.saveToPhotos ?? settings.autoSaveToPhotos;
+    if (shouldSaveToPhotos && successful.length > 0) {
       await conversionService.saveToPhotoLibrary(successful.map(item => item.outputUri));
     }
 
