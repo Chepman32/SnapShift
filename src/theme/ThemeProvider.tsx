@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import { Appearance } from 'react-native';
 import { useSettingsStore } from '../store/useSettingsStore';
+import { applyAppearancePreference } from './nativeAppearance';
 
 interface ThemeProviderProps {
   children: React.ReactNode;
@@ -12,10 +12,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   );
 
   useEffect(() => {
-    Appearance.setColorScheme(
-      preference === 'system' ? 'unspecified' : preference,
-    );
-    return () => Appearance.setColorScheme('unspecified');
+    applyAppearancePreference(preference);
   }, [preference]);
 
   return <>{children}</>;

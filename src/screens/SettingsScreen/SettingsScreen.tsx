@@ -37,6 +37,13 @@ interface SettingsScreenProps {
   active: boolean;
 }
 
+type SettingsSheetMode =
+  | 'quality'
+  | 'naming'
+  | 'appearance'
+  | 'language'
+  | null;
+
 const renderSettingsBackdrop = (
   props: React.ComponentProps<typeof BottomSheetBackdrop>,
 ) => (
@@ -48,13 +55,6 @@ const renderSettingsBackdrop = (
     pressBehavior="close"
   />
 );
-
-type SettingsSheetMode =
-  | 'quality'
-  | 'naming'
-  | 'appearance'
-  | 'language'
-  | null;
 
 const getStorageSegmentStyle = (
   size: number,
@@ -115,14 +115,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
 
   const openSheet = (mode: SettingsSheetMode) => {
     setSheetMode(mode);
-    requestAnimationFrame(() => {
-      bottomSheetRef.current?.expand();
-    });
   };
 
   const closeSheet = () => {
-    bottomSheetRef.current?.close();
-    setSheetMode(null);
+    if (bottomSheetRef.current) {
+      bottomSheetRef.current.close();
+    } else {
+      setSheetMode(null);
+    }
   };
 
   const clearCache = async () => {
@@ -616,21 +616,23 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
         </View>
       </ScrollView>
 
-      <BottomSheet
-        ref={bottomSheetRef}
-        index={-1}
-        snapPoints={snapPoints}
-        animationConfigs={sheetAnimationConfigs}
-        animateOnMount
-        enablePanDownToClose
-        overDragResistanceFactor={2.15}
-        onClose={() => setSheetMode(null)}
-        backdropComponent={renderSettingsBackdrop}
-        backgroundStyle={styles.sheetBackground}
-        handleIndicatorStyle={styles.sheetHandle}
-      >
-        {renderSheetContent()}
-      </BottomSheet>
+      {sheetMode !== null ? (
+        <BottomSheet
+          ref={bottomSheetRef}
+          index={0}
+          snapPoints={snapPoints}
+          animationConfigs={sheetAnimationConfigs}
+          animateOnMount
+          enablePanDownToClose
+          overDragResistanceFactor={2.15}
+          onClose={() => setSheetMode(null)}
+          backdropComponent={renderSettingsBackdrop}
+          backgroundStyle={styles.sheetBackground}
+          handleIndicatorStyle={styles.sheetHandle}
+        >
+          {renderSheetContent()}
+        </BottomSheet>
+      ) : null}
     </View>
   );
 };

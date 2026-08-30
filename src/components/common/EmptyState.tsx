@@ -59,6 +59,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   button: {
+    alignSelf: 'center',
     marginTop: theme.spacing.lg,
     width: 220,
   },
