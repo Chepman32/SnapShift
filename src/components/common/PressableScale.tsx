@@ -15,12 +15,14 @@ import { theme } from '../../theme';
 
 interface PressableScaleProps extends PressableProps {
   children: React.ReactNode;
+  containerStyle?: StyleProp<ViewStyle>;
   style?: StyleProp<ViewStyle>;
   pressedScale?: number;
 }
 
 export const PressableScale: React.FC<PressableScaleProps> = ({
   children,
+  containerStyle,
   style,
   pressedScale = 0.96,
   onPressIn,
@@ -40,7 +42,7 @@ export const PressableScale: React.FC<PressableScaleProps> = ({
   });
 
   return (
-    <Animated.View style={animatedStyle}>
+    <Animated.View style={[containerStyle, animatedStyle]}>
       <Pressable
         {...rest}
         onPressIn={event => {

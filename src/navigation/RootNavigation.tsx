@@ -93,32 +93,42 @@ export const RootNavigation: React.FC = () => {
       </GestureDetector>
 
       <View style={[styles.tabBar, { height: tabBarHeight, paddingBottom: tabBarBottomInset }]}>
-	        <Animated.View style={[styles.indicator, indicatorStyle, { width: screenWidth / tabs.length - 16 }]} />
-	        {tabs.map((tab, index) => {
-	          return (
-	            <PressableScale key={tab.id} onPress={() => setIndex(index)} style={styles.tabButton}>
-	              <View
-	                style={[
-	                  styles.tabContent,
-	                  activeIndex === index ? styles.tabContentActive : styles.tabContentInactive,
-	                ]}
-	              >
-	                <Feather
-	                  name={tab.icon}
-	                  size={20}
-	                  color={activeIndex === index ? theme.colors.primary : theme.colors.gray600}
-	                />
-	                <AppText
-	                  variant="captionSmall"
-	                  color={activeIndex === index ? theme.colors.primary : theme.colors.gray600}
-	                >
-	                  {tab.label}
-	                </AppText>
-	              </View>
-	            </PressableScale>
-	          );
-	        })}
-	      </View>
+        <Animated.View style={[styles.indicator, indicatorStyle, { width: screenWidth / tabs.length - 16 }]} />
+        {tabs.map((tab, index) => {
+          const selected = activeIndex === index;
+
+          return (
+            <PressableScale
+              key={tab.id}
+              accessibilityLabel={tab.label}
+              accessibilityRole="tab"
+              accessibilityState={{ selected }}
+              containerStyle={styles.tabItem}
+              onPress={() => setIndex(index)}
+              style={styles.tabButton}
+            >
+              <View
+                style={[
+                  styles.tabContent,
+                  selected ? styles.tabContentActive : styles.tabContentInactive,
+                ]}
+              >
+                <Feather
+                  name={tab.icon}
+                  size={20}
+                  color={selected ? theme.colors.primary : theme.colors.gray600}
+                />
+                <AppText
+                  variant="captionSmall"
+                  color={selected ? theme.colors.primary : theme.colors.gray600}
+                >
+                  {tab.label}
+                </AppText>
+              </View>
+            </PressableScale>
+          );
+        })}
+      </View>
     </View>
   );
 };
@@ -153,6 +163,9 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: theme.radius.circular,
     backgroundColor: theme.colors.primarySubtle,
+  },
+  tabItem: {
+    flex: 1,
   },
   tabButton: {
     flex: 1,
