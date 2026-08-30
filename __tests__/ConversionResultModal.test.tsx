@@ -5,6 +5,37 @@ import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { ConversionResultModal } from '../src/components/conversion/ConversionResultModal';
 
 jest.mock('react-native-vector-icons/Feather', () => 'Feather');
+jest.mock('../src/components/common/MotionModal', () => {
+  const ReactLib = require('react');
+  const { Pressable, View } = require('react-native');
+
+  return {
+    MotionModal: ({
+      visible,
+      children,
+      onRequestClose,
+      overlayTestID,
+      contentTestID,
+    }: {
+      visible: boolean;
+      children?: React.ReactNode;
+      onRequestClose?: () => void;
+      overlayTestID?: string;
+      contentTestID?: string;
+    }) =>
+      visible
+        ? ReactLib.createElement(
+            View,
+            null,
+            ReactLib.createElement(Pressable, {
+              testID: overlayTestID,
+              onPress: onRequestClose,
+            }),
+            ReactLib.createElement(View, { testID: contentTestID }, children),
+          )
+        : null,
+  };
+});
 jest.mock('../src/components/common/PrimaryButton', () => {
   const ReactLib = require('react');
   const { Text } = require('react-native');
@@ -12,6 +43,13 @@ jest.mock('../src/components/common/PrimaryButton', () => {
   return {
     PrimaryButton: ({ label }: { label: string }) =>
       ReactLib.createElement(Text, { accessibilityLabel: label }, label),
+  };
+});
+jest.mock('../src/components/common/PressableScale', () => {
+  const ReactLib = require('react');
+  const { Pressable } = require('react-native');
+  return {
+    PressableScale: (props: object) => ReactLib.createElement(Pressable, props),
   };
 });
 

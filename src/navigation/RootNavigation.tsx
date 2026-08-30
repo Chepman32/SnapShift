@@ -1,5 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
+import {
+  Dimensions,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -21,8 +26,6 @@ import { HistoryScreen } from '../screens/HistoryScreen/HistoryScreen';
 import { SettingsScreen } from '../screens/SettingsScreen/SettingsScreen';
 import { useTranslation } from 'react-i18next';
 import { getSpringConfig, resolveTabTarget } from '../motion/motion';
-
-const { width: screenWidth } = Dimensions.get('window');
 
 type TabId = 'home' | 'history' | 'settings';
 
@@ -62,7 +65,7 @@ const TabScene: React.FC<TabSceneProps> = ({
           translateX: interpolate(
             parallax,
             [-1, 0, 1],
-            [-18, 0, 18],
+            [18, 0, -18],
             Extrapolation.CLAMP,
           ),
         },
@@ -71,7 +74,10 @@ const TabScene: React.FC<TabSceneProps> = ({
   });
 
   return (
-    <Animated.View style={[styles.screen, animatedStyle]}>
+    <Animated.View
+      testID={`tab-scene-${index}`}
+      style={[styles.screen, animatedStyle]}
+    >
       {children}
     </Animated.View>
   );
@@ -141,22 +147,35 @@ export const RootNavigation: React.FC = () => {
   const insets = useSafeAreaInsets();
   const tabBarBottomInset =
     insets.bottom > 0 ? insets.bottom : theme.spacing.sm;
-  const tabBarHeight = 56 + tabBarBottomInset;
+  const tabBarHeight = 64 + tabBarBottomInset;
   const [activeIndex, setActiveIndex] = useState(0);
+  const [pageWidth, setPageWidth] = useState(
+    () => Dimensions.get('window').width,
+  );
   const pagePosition = useSharedValue(0);
   const gestureStart = useSharedValue(0);
+
+  const handleViewportLayout = useCallback((event: LayoutChangeEvent) => {
+    const measuredWidth = event.nativeEvent.layout.width;
+    if (measuredWidth > 0) {
+      setPageWidth(current =>
+        Math.abs(current - measuredWidth) < 0.5 ? current : measuredWidth,
+      );
+    }
+  }, []);
 
   const setIndex = useCallback(
     (index: number, velocityX = 0) => {
       const clamped = Math.max(0, Math.min(index, tabs.length - 1));
-      const pageVelocity = velocityX === 0 ? 0 : -velocityX / screenWidth;
+      const pageVelocity =
+        velocityX === 0 || pageWidth <= 0 ? 0 : -velocityX / pageWidth;
       setActiveIndex(clamped);
       pagePosition.value = withSpring(clamped, {
         ...getSpringConfig('navigation', pageVelocity),
         reduceMotion: ReduceMotion.System,
       });
     },
-    [pagePosition],
+    [pagePosition, pageWidth],
   );
 
   const pan = useMemo(
@@ -169,7 +188,7 @@ export const RootNavigation: React.FC = () => {
         })
         .onUpdate(event => {
           const nextPosition =
-            gestureStart.value - event.translationX / screenWidth;
+            gestureStart.value - event.translationX / pageWidth;
           const lastIndex = tabs.length - 1;
 
           if (nextPosition < 0) {
@@ -185,50 +204,63 @@ export const RootNavigation: React.FC = () => {
             activeIndex,
             translationX: event.translationX,
             velocityX: event.velocityX,
-            pageWidth: screenWidth,
+            pageWidth,
             pageCount: tabs.length,
           });
           runOnJS(setIndex)(target, event.velocityX);
         }),
-    [activeIndex, gestureStart, pagePosition, setIndex],
+    [activeIndex, gestureStart, pagePosition, pageWidth, setIndex],
   );
 
   const screensStyle = useAnimatedStyle(() => {
     return {
-      transform: [{ translateX: -pagePosition.value * screenWidth }],
+      transform: [{ translateX: -pagePosition.value * pageWidth }],
     };
-  });
+  }, [pageWidth]);
 
   const indicatorStyle = useAnimatedStyle(() => {
-    const tabWidth = screenWidth / tabs.length;
+    const tabWidth = pageWidth / tabs.length;
     return {
       transform: [{ translateX: pagePosition.value * tabWidth }],
       width: interpolate(
         Math.abs(pagePosition.value - Math.round(pagePosition.value)),
         [0, 0.5],
-        [screenWidth / tabs.length - 16, screenWidth / tabs.length + 8],
+        [pageWidth / tabs.length - 16, pageWidth / tabs.length + 8],
         Extrapolation.CLAMP,
       ),
     };
-  });
+  }, [pageWidth]);
 
   return (
     <View style={styles.container}>
       <GestureDetector gesture={pan}>
-        <Animated.View style={[styles.screensWrap, screensStyle]}>
-          <TabScene index={0} pagePosition={pagePosition}>
-            <HomeScreen active={activeIndex === 0} />
-          </TabScene>
-          <TabScene index={1} pagePosition={pagePosition}>
-            <HistoryScreen
-              active={activeIndex === 1}
-              onGoHome={() => setIndex(0)}
-            />
-          </TabScene>
-          <TabScene index={2} pagePosition={pagePosition}>
-            <SettingsScreen active={activeIndex === 2} />
-          </TabScene>
-        </Animated.View>
+        <View
+          testID="tab-viewport"
+          style={styles.viewport}
+          onLayout={handleViewportLayout}
+        >
+          <Animated.View
+            testID="tab-page-rail"
+            style={[
+              styles.screensWrap,
+              { width: pageWidth * tabs.length },
+              screensStyle,
+            ]}
+          >
+            <TabScene index={0} pagePosition={pagePosition}>
+              <HomeScreen active={activeIndex === 0} />
+            </TabScene>
+            <TabScene index={1} pagePosition={pagePosition}>
+              <HistoryScreen
+                active={activeIndex === 1}
+                onGoHome={() => setIndex(0)}
+              />
+            </TabScene>
+            <TabScene index={2} pagePosition={pagePosition}>
+              <SettingsScreen active={activeIndex === 2} />
+            </TabScene>
+          </Animated.View>
+        </View>
       </GestureDetector>
 
       <View
@@ -261,21 +293,23 @@ export const RootNavigation: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.gray50,
+    backgroundColor: theme.colors.background,
+  },
+  viewport: {
+    flex: 1,
+    overflow: 'hidden',
   },
   screensWrap: {
     flex: 1,
-    width: screenWidth * tabs.length,
     flexDirection: 'row',
   },
   screen: {
-    width: screenWidth,
     flex: 1,
   },
   tabBar: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surfaceRaised,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: theme.colors.gray200,
+    borderTopColor: theme.colors.border,
     flexDirection: 'row',
     alignItems: 'center',
     paddingTop: theme.spacing.xxs,
@@ -296,7 +330,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    height: 48,
+    minHeight: 56,
   },
   tabContent: {
     alignItems: 'center',

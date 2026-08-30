@@ -1,5 +1,5 @@
 import React, { useMemo, useRef } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { useTranslation } from 'react-i18next';
 import type { ConversionResult } from '../../types/image';
@@ -8,6 +8,8 @@ import { formatBytes } from '../../utils/formatters';
 import { AppText } from '../common/AppText';
 import { MotionModal } from '../common/MotionModal';
 import { PrimaryButton } from '../common/PrimaryButton';
+import { icons } from '../../utils/icons';
+import { PressableScale } from '../common/PressableScale';
 
 interface ConversionResultModalProps {
   result?: ConversionResult;
@@ -72,7 +74,7 @@ export const ConversionResultModal: React.FC<ConversionResultModalProps> = ({
 
   const visual = {
     success: {
-      icon: 'check-circle',
+      icon: icons.success,
       color: theme.colors.success,
       title: t('common:result.success.title'),
       subtitle: t('common:result.success.subtitle', {
@@ -80,10 +82,10 @@ export const ConversionResultModal: React.FC<ConversionResultModalProps> = ({
         percent: savedPercent,
         count: displayedResult.successful.length,
       }),
-      background: theme.colors.successBackground,
+      tint: theme.colors.successBackground,
     },
     partial: {
-      icon: 'alert-triangle',
+      icon: icons.warning,
       color: theme.colors.warning,
       title: t('common:result.partial.title', {
         successful: displayedResult.successful.length,
@@ -93,14 +95,14 @@ export const ConversionResultModal: React.FC<ConversionResultModalProps> = ({
         failed: displayedResult.failed.length,
         saved: formatBytes(savedBytes),
       }),
-      background: theme.colors.warningBackground,
+      tint: theme.colors.warningBackground,
     },
     failure: {
-      icon: 'x-circle',
+      icon: icons.failure,
       color: theme.colors.error,
       title: t('common:result.failure.title'),
       subtitle: t('common:result.failure.unknown'),
-      background: theme.colors.errorBackground,
+      tint: theme.colors.errorBackground,
     },
   }[state];
 
@@ -111,47 +113,69 @@ export const ConversionResultModal: React.FC<ConversionResultModalProps> = ({
       dismissOnBackdrop
       swipeToDismiss
       containerStyle={styles.modalContainer}
-      contentStyle={[styles.card, { backgroundColor: visual.background }]}
+      contentStyle={styles.card}
       overlayTestID="conversion-result-modal-overlay"
       contentTestID="conversion-result-modal-card"
     >
-      <Feather name={visual.icon} size={80} color={visual.color} />
+      <View style={[styles.iconBadge, { backgroundColor: visual.tint }]}>
+        <Feather name={visual.icon} size={28} color={visual.color} />
+      </View>
       <AppText variant="headlineMedium" style={styles.title}>
         {visual.title}
       </AppText>
-      <AppText
-        variant="bodyMedium"
-        color={theme.colors.gray700}
-        style={styles.subtitle}
-      >
+      {savedBytes > 0 ? (
+        <AppText variant="headlineLarge" style={styles.metric}>
+          {t('common:result.savedMetric', {
+            saved: formatBytes(savedBytes),
+            percent: savedPercent,
+          })}
+        </AppText>
+      ) : null}
+      <AppText variant="bodyMedium" color={theme.colors.gray700} style={styles.subtitle}>
         {visual.subtitle}
       </AppText>
 
-      <PrimaryButton
-        label={t('common:result.viewImages')}
-        icon="folder-open"
-        onPress={onViewResults}
-        style={styles.button}
-        variant={state === 'success' ? 'primary' : 'secondary'}
-      />
+      {displayedResult.failed.length > 0 ? (
+        <View style={styles.failureList}>
+          {displayedResult.failed.slice(0, 3).map(failure => (
+            <View key={failure.id} style={styles.failureRow}>
+              <Feather name="alert-circle" size={16} color={theme.colors.error} />
+              <AppText variant="bodySmall" numberOfLines={1} style={styles.failureName}>
+                {failure.fileName}
+              </AppText>
+            </View>
+          ))}
+        </View>
+      ) : null}
 
       {displayedResult.failed.length > 0 ? (
         <PrimaryButton
           label={t('common:result.retryFailed')}
-          icon="repeat"
-          variant="secondary"
+          icon={icons.retry}
           onPress={onRetryFailed}
-          style={styles.smallButton}
+          style={styles.button}
         />
       ) : null}
 
-      <PrimaryButton
-        label={t('common:result.reduceMore')}
-        icon="plus"
-        variant="secondary"
+      {displayedResult.successful.length > 0 ? (
+        <PrimaryButton
+          label={t('common:result.viewImages')}
+          icon={icons.viewResults}
+          onPress={onViewResults}
+          style={displayedResult.failed.length > 0 ? styles.smallButton : styles.button}
+          variant={displayedResult.failed.length > 0 ? 'secondary' : 'primary'}
+        />
+      ) : null}
+
+      <PressableScale
+        accessibilityRole="button"
         onPress={onClose}
-        style={styles.smallButton}
-      />
+        style={styles.textAction}
+      >
+        <AppText variant="bodyMedium" color={theme.colors.gray700}>
+          {t('common:result.reduceMore')}
+        </AppText>
+      </PressableScale>
     </MotionModal>
   );
 };
@@ -165,8 +189,17 @@ const styles = StyleSheet.create({
     maxWidth: 360,
     borderRadius: theme.radius.xl,
     padding: theme.spacing.xl,
-    alignItems: 'center',
+    alignItems: 'stretch',
+    backgroundColor: theme.colors.surfaceRaised,
     ...theme.shadows.level5,
+  },
+  iconBadge: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
     marginTop: theme.spacing.md,
@@ -176,14 +209,40 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.xs,
     textAlign: 'center',
   },
+  metric: {
+    marginTop: theme.spacing.md,
+    textAlign: 'center',
+  },
+  failureList: {
+    marginTop: theme.spacing.md,
+    padding: theme.spacing.sm,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.surfaceMuted,
+    rowGap: theme.spacing.xs,
+  },
+  failureRow: {
+    minHeight: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  failureName: {
+    flex: 1,
+    marginLeft: theme.spacing.xs,
+  },
   button: {
     width: '100%',
     marginTop: theme.spacing.lg,
-    height: 52,
+    minHeight: 52,
   },
   smallButton: {
     width: '100%',
     marginTop: theme.spacing.sm,
-    height: 48,
+    minHeight: 48,
+  },
+  textAction: {
+    minHeight: 48,
+    marginTop: theme.spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

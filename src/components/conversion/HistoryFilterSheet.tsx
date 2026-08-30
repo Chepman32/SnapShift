@@ -1,13 +1,22 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
+import BottomSheet, {
+  BottomSheetBackdrop,
+  useBottomSheetSpringConfigs,
+} from '@gorhom/bottom-sheet';
 import Slider from '@react-native-community/slider';
 import { useTranslation } from 'react-i18next';
+import { ReduceMotion } from 'react-native-reanimated';
 import { theme } from '../../theme';
+import { getSpringConfig } from '../../motion/motion';
 import type { HistoryFilter } from '../../types/image';
 import { AppText } from '../common/AppText';
 import { PressableScale } from '../common/PressableScale';
 import { PrimaryButton } from '../common/PrimaryButton';
+import {
+  countActiveHistoryFilters,
+  emptyHistoryFilter,
+} from '../../utils/historyFilters';
 
 interface HistoryFilterSheetProps {
   visible: boolean;
@@ -16,6 +25,18 @@ interface HistoryFilterSheetProps {
   onApply: (filter: HistoryFilter) => void;
   onClear: () => void;
 }
+
+const renderHistoryBackdrop = (
+  props: React.ComponentProps<typeof BottomSheetBackdrop>,
+) => (
+  <BottomSheetBackdrop
+    {...props}
+    opacity={0.35}
+    appearsOnIndex={0}
+    disappearsOnIndex={-1}
+    pressBehavior="close"
+  />
+);
 
 const formatPairOptions = [
   'png-jpeg',
@@ -43,8 +64,18 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
   onClear,
 }) => {
   const { t } = useTranslation(['history']);
-  const snapPoints = useMemo(() => ['45%', '75%'], []);
+  const snapPoints = useMemo(() => ['80%'], []);
   const [draft, setDraft] = useState<HistoryFilter>(filter);
+  const activeCount = countActiveHistoryFilters(draft);
+  const modalSpring = getSpringConfig('modal');
+  const animationConfigs = useBottomSheetSpringConfigs({
+    damping: modalSpring.damping,
+    stiffness: modalSpring.stiffness,
+    mass: modalSpring.mass,
+    energyThreshold: 0.000001,
+    overshootClamping: false,
+    reduceMotion: ReduceMotion.System,
+  });
 
   const toggleFormat = (pair: string) => {
     setDraft(current => ({
@@ -55,6 +86,12 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
     }));
   };
 
+  useEffect(() => {
+    if (visible) {
+      setDraft(filter);
+    }
+  }, [filter, visible]);
+
   if (!visible) {
     return null;
   }
@@ -63,18 +100,21 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
     <BottomSheet
       index={0}
       snapPoints={snapPoints}
+      animationConfigs={animationConfigs}
+      animateOnMount
       onClose={onClose}
       enablePanDownToClose
-      backdropComponent={props => (
-        <BottomSheetBackdrop {...props} opacity={0.35} />
-      )}
+      overDragResistanceFactor={2.15}
+      backdropComponent={renderHistoryBackdrop}
       backgroundStyle={styles.sheetBackground}
       handleIndicatorStyle={styles.handle}
     >
       <View style={styles.container}>
         <View style={styles.header}>
           <AppText variant="headlineMedium">
-            {t('history:filters.title')}
+            {activeCount > 0
+              ? t('history:filters.titleWithCount', { count: activeCount })
+              : t('history:filters.title')}
           </AppText>
           <PressableScale onPress={onClose} style={styles.closeButton}>
             <AppText variant="bodyMedium" color={theme.colors.gray700}>
@@ -92,6 +132,8 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
             return (
               <PressableScale
                 key={option}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
                 onPress={() =>
                   setDraft(current => ({ ...current, dateRange: option }))
                 }
@@ -131,6 +173,8 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
             return (
               <PressableScale
                 key={pair}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
                 onPress={() => toggleFormat(pair)}
                 style={[
                   styles.chip,
@@ -152,7 +196,7 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
         </View>
 
         <AppText variant="bodyMedium" style={styles.sectionTitle}>
-          {t('history:filters.finalBatchSize')}
+          {t('history:filters.maximumSize')}
         </AppText>
 
         <View style={styles.sliderWrap}>
@@ -161,7 +205,7 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
             maximumValue={100}
             step={1}
             minimumTrackTintColor={theme.colors.primary}
-            maximumTrackTintColor={theme.colors.gray200}
+            maximumTrackTintColor={theme.colors.gray200 as string}
             thumbTintColor={theme.colors.primary}
             value={draft.maxSizeMb ?? 100}
             onValueChange={value =>
@@ -170,10 +214,7 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
           />
           <View style={styles.sliderLabels}>
             <AppText variant="captionLarge" color={theme.colors.gray700}>
-              {t('history:filters.min', { size: draft.minSizeMb ?? 0 })}
-            </AppText>
-            <AppText variant="captionLarge" color={theme.colors.gray700}>
-              {t('history:filters.max', { size: draft.maxSizeMb ?? 100 })}
+              {t('history:filters.upTo', { size: draft.maxSizeMb ?? 100 })}
             </AppText>
           </View>
         </View>
@@ -187,7 +228,7 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
           label={t('history:filters.clear')}
           onPress={() => {
             onClear();
-            setDraft(filter);
+            setDraft(emptyHistoryFilter);
           }}
           variant="secondary"
           style={styles.secondaryAction}
@@ -199,7 +240,7 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
 
 const styles = StyleSheet.create({
   sheetBackground: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surfaceRaised,
     borderTopLeftRadius: theme.radius.xl,
     borderTopRightRadius: theme.radius.xl,
   },
@@ -231,14 +272,14 @@ const styles = StyleSheet.create({
     columnGap: theme.spacing.xs,
   },
   chip: {
-    height: 36,
+    minHeight: 48,
     borderRadius: theme.radius.circular,
     borderWidth: 1.5,
     borderColor: theme.colors.gray300,
     paddingHorizontal: theme.spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surfaceRaised,
   },
   sliderWrap: {
     marginTop: theme.spacing.sm,
@@ -249,12 +290,12 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     marginTop: theme.spacing.lg,
-    height: 52,
+    minHeight: 52,
     borderRadius: theme.radius.md,
   },
   secondaryAction: {
     marginTop: theme.spacing.xs,
-    height: 44,
+    minHeight: 48,
     borderRadius: theme.radius.md,
   },
 });

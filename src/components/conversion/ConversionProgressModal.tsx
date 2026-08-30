@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Image,
   StyleSheet,
@@ -8,7 +8,14 @@ import {
 } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { useTranslation } from 'react-i18next';
+import Animated, {
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import { theme } from '../../theme';
+import { getSpringConfig } from '../../motion/motion';
 import type { ConversionProgress, SelectedImage } from '../../types/image';
 import { AppText } from '../common/AppText';
 import { MotionModal } from '../common/MotionModal';
@@ -28,6 +35,24 @@ export const ConversionProgressModal: React.FC<
   const [confirmingCancel, setConfirmingCancel] = useState(false);
 
   const percentage = progress?.percentage ?? 0;
+  const animatedPercentage = useSharedValue(percentage);
+
+  useEffect(() => {
+    animatedPercentage.value = withSpring(
+      Math.max(0, Math.min(percentage, 100)),
+      {
+        ...getSpringConfig('gentle'),
+        reduceMotion: ReduceMotion.System,
+      },
+    );
+  }, [animatedPercentage, percentage]);
+
+  const progressStyle = useAnimatedStyle(() => ({
+    width: `${Math.max(
+      0,
+      Math.min(animatedPercentage.value, 100),
+    )}%` as `${number}%`,
+  }));
 
   const speedLabel = useMemo(() => {
     if (!progress) {
@@ -70,7 +95,7 @@ export const ConversionProgressModal: React.FC<
   return (
     <MotionModal
       visible={visible}
-      backdropColor="rgba(0,0,0,0.85)"
+      backdropColor={theme.colors.viewerBackdrop}
       containerStyle={styles.modalContainer}
       contentStyle={styles.card}
     >
@@ -117,7 +142,7 @@ export const ConversionProgressModal: React.FC<
       </AppText>
 
       <View style={styles.progressTrack}>
-        <View style={[styles.progressFill, { width: `${percentage}%` }]} />
+        <Animated.View style={[styles.progressFill, progressStyle]} />
       </View>
 
       <PrimaryButton
@@ -144,7 +169,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 340,
     borderRadius: theme.radius.xl,
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surfaceRaised,
     padding: theme.spacing.xl,
     ...theme.shadows.level5,
   },
@@ -197,7 +222,7 @@ const styles = StyleSheet.create({
   },
   cancelButton: {
     marginTop: theme.spacing.lg,
-    height: 44,
+    minHeight: 48,
     borderRadius: theme.radius.md,
   },
 });

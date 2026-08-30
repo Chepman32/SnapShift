@@ -26,13 +26,18 @@ import {
   motionTiming,
   shouldDismissModal,
 } from '../../motion/motion';
+import { theme } from '../../theme';
 
 type MotionModalPresentation = 'card' | 'fullScreen';
 
 interface MotionModalProps
-  extends Omit<ModalProps, 'animationType' | 'children' | 'transparent' | 'visible'> {
+  extends Omit<
+    ModalProps,
+    'animationType' | 'children' | 'onRequestClose' | 'transparent' | 'visible'
+  > {
   visible: boolean;
   children: React.ReactNode;
+  onRequestClose?: () => void;
   presentation?: MotionModalPresentation;
   dismissOnBackdrop?: boolean;
   swipeToDismiss?: boolean;
@@ -43,15 +48,13 @@ interface MotionModalProps
   contentTestID?: string;
 }
 
-const noop = () => undefined;
-
 export const MotionModal: React.FC<MotionModalProps> = ({
   visible,
   children,
   presentation = 'card',
   dismissOnBackdrop = false,
   swipeToDismiss = false,
-  backdropColor = 'rgba(0, 0, 0, 0.45)',
+  backdropColor = theme.colors.modalBackdrop,
   containerStyle,
   contentStyle,
   overlayTestID,
@@ -63,7 +66,9 @@ export const MotionModal: React.FC<MotionModalProps> = ({
   const [mounted, setMounted] = useState(visible);
   const progress = useSharedValue(0);
   const dragY = useSharedValue(0);
-  const requestClose = useCallback(onRequestClose ?? noop, [onRequestClose]);
+  const requestClose = useCallback(() => {
+    onRequestClose?.();
+  }, [onRequestClose]);
 
   useEffect(() => {
     if (visible && !mounted) {
@@ -109,7 +114,10 @@ export const MotionModal: React.FC<MotionModalProps> = ({
         .activeOffsetY([8, 9999])
         .failOffsetX([-28, 28])
         .onUpdate(event => {
-          dragY.value = event.translationY > 0 ? event.translationY : event.translationY * 0.08;
+          dragY.value =
+            event.translationY > 0
+              ? event.translationY
+              : event.translationY * 0.08;
         })
         .onEnd(event => {
           if (shouldDismissModal(event)) {
@@ -130,31 +138,61 @@ export const MotionModal: React.FC<MotionModalProps> = ({
   );
 
   const backdropMotionStyle = useAnimatedStyle(() => {
-    const reveal = interpolate(progress.value, [0, 1], [0, 1], Extrapolation.CLAMP);
-    const dragFade = interpolate(dragY.value, [0, 420], [1, 0.15], Extrapolation.CLAMP);
+    const reveal = interpolate(
+      progress.value,
+      [0, 1],
+      [0, 1],
+      Extrapolation.CLAMP,
+    );
+    const dragFade = interpolate(
+      dragY.value,
+      [0, 420],
+      [1, 0.15],
+      Extrapolation.CLAMP,
+    );
     return { opacity: reveal * dragFade };
   });
 
   const contentMotionStyle = useAnimatedStyle(() => {
     const enteringScale = presentation === 'fullScreen' ? 1.035 : 0.86;
-    const entryY = presentation === 'fullScreen' ? 22 : motionDistance.modalEntry;
-    const reveal = interpolate(progress.value, [0, 1], [0, 1], Extrapolation.CLAMP);
+    const entryY =
+      presentation === 'fullScreen' ? 22 : motionDistance.modalEntry;
+    const reveal = interpolate(
+      progress.value,
+      [0, 1],
+      [0, 1],
+      Extrapolation.CLAMP,
+    );
     const baseScale = interpolate(
       progress.value,
       [0, 1],
       [enteringScale, 1],
       Extrapolation.CLAMP,
     );
-    const dragScale = interpolate(dragY.value, [0, 420], [1, 0.9], Extrapolation.CLAMP);
-    const rotation = interpolate(dragY.value, [0, 420], [0, 1.25], Extrapolation.CLAMP);
+    const dragScale = interpolate(
+      dragY.value,
+      [0, 420],
+      [1, 0.9],
+      Extrapolation.CLAMP,
+    );
+    const rotation = interpolate(
+      dragY.value,
+      [0, 420],
+      [0, 1.25],
+      Extrapolation.CLAMP,
+    );
 
     return {
       opacity: reveal,
       transform: [
         {
           translateY:
-            interpolate(progress.value, [0, 1], [entryY, 0], Extrapolation.CLAMP) +
-            dragY.value,
+            interpolate(
+              progress.value,
+              [0, 1],
+              [entryY, 0],
+              Extrapolation.CLAMP,
+            ) + dragY.value,
         },
         { scale: baseScale * dragScale },
         { rotateZ: `${rotation}deg` },
@@ -178,13 +216,19 @@ export const MotionModal: React.FC<MotionModalProps> = ({
       <View
         style={[
           styles.container,
-          presentation === 'fullScreen' ? styles.fullScreenContainer : styles.cardContainer,
+          presentation === 'fullScreen'
+            ? styles.fullScreenContainer
+            : styles.cardContainer,
           containerStyle,
         ]}
       >
         <Animated.View
           pointerEvents="box-none"
-          style={[styles.backdrop, { backgroundColor: backdropColor }, backdropMotionStyle]}
+          style={[
+            styles.backdrop,
+            { backgroundColor: backdropColor },
+            backdropMotionStyle,
+          ]}
         >
           <Pressable
             testID={overlayTestID}
@@ -201,7 +245,9 @@ export const MotionModal: React.FC<MotionModalProps> = ({
             testID={contentTestID}
             accessibilityViewIsModal
             style={[
-              presentation === 'fullScreen' ? styles.fullScreenContent : styles.cardContent,
+              presentation === 'fullScreen'
+                ? styles.fullScreenContent
+                : styles.cardContent,
               contentStyle,
               contentMotionStyle,
             ]}
@@ -224,7 +270,7 @@ const styles = StyleSheet.create({
   },
   fullScreenContainer: {
     alignItems: 'stretch',
-    justifyContent: 'stretch',
+    justifyContent: 'flex-start',
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,

@@ -1,0 +1,85 @@
+{
+  "actions": {
+    "back": "Back",
+    "skip": "Skip setup"
+  },
+  "welcome": {
+    "eyebrow": "PRIVATE BY DESIGN",
+    "title": "Smaller photos. Same memories.",
+    "subtitle": "Reduce file size, choose a useful format, and keep every photo on your device.",
+    "cta": "Make photos lighter",
+    "privacy": "No account. No uploads.",
+    "example": "Example reduction",
+    "before": "8.4 MB",
+    "after": "2.1 MB"
+  },
+  "goal": {
+    "title": "What would help today?",
+    "subtitle": "Pick one. This only tunes your starting setup.",
+    "cta": "Use this goal",
+    "options": {
+      "storage": {
+        "title": "Free up phone space",
+        "detail": "Keep more photos without the storage squeeze"
+      },
+      "sharing": {
+        "title": "Send photos faster",
+        "detail": "Make uploads and messages lighter"
+      },
+      "compatibility": {
+        "title": "Make a format work",
+        "detail": "Use JPEG or WebP where it fits best"
+      },
+      "batch": {
+        "title": "Tidy up a whole batch",
+        "detail": "Handle many photos in one calm pass"
+      }
+    }
+  },
+  "quality": {
+    "title": "What matters most?",
+    "subtitle": "There is no wrong answer, and you can change it later.",
+    "cta": "Keep this balance",
+    "options": {
+      "low": {
+        "title": "Smallest files",
+        "detail": "Best when every megabyte counts"
+      },
+      "medium": {
+        "title": "A little of both",
+        "detail": "A friendly balance of size and detail"
+      },
+      "high": {
+        "title": "Keep photos crisp",
+        "detail": "Smaller files with detail preserved"
+      },
+      "maximum": {
+        "title": "Every last detail",
+        "detail": "Gentle reduction with maximum quality"
+      }
+    }
+  },
+  "ready": {
+    "storage": {
+      "title": "Ready to make more room"
+    },
+    "sharing": {
+      "title": "Ready for lighter, faster shares"
+    },
+    "compatibility": {
+      "title": "Ready to make photos fit anywhere"
+    },
+    "batch": {
+      "title": "Ready to clear a whole batch"
+    },
+    "general": {
+      "title": "Ready when your photos are"
+    },
+    "subtitle": "SnapShift will start with {{quality}} quality. You can change it anytime in Settings.",
+    "local": "Photos are processed on this device",
+    "preset": "A good place to start",
+    "compatible": "Compatible JPEG",
+    "compact": "Compact WebP",
+    "cta": "Start reducing"
+  }
+}

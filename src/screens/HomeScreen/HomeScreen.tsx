@@ -2,21 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   FlatList,
-  ScrollView,
   Share,
   StyleSheet,
   View,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from 'react-native-vector-icons/Feather';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { useTranslation } from 'react-i18next';
-import Animated, {
-  interpolate,
-  useAnimatedStyle,
-  useSharedValue,
-} from 'react-native-reanimated';
 import type { Asset } from 'react-native-image-picker';
 import { theme } from '../../theme';
 import {
@@ -27,6 +20,7 @@ import {
 } from '../../utils/formats';
 import { id } from '../../utils/id';
 import type {
+  ConversionFailure,
   ConvertedImage,
   HistoryItem,
   SelectedImage,
@@ -52,6 +46,10 @@ import { ConversionResultModal } from '../../components/conversion/ConversionRes
 import { ExportDestinationModal } from '../../components/conversion/ExportDestinationModal';
 import { ImageDetailModal } from '../../components/conversion/ImageDetailModal';
 import { useHaptics } from '../../hooks/useHaptics';
+import {
+  getConversionTargets,
+  getRetryTargets,
+} from '../../utils/conversionTargets';
 
 type AddMoreGridItem = {
   id: string;
@@ -93,7 +91,7 @@ const toSelectedImage = (asset: Asset): SelectedImage | undefined => {
 const buildHistoryItem = (
   resultId: string,
   converted: ConvertedImage[],
-  failedCount: number,
+  failures: ConversionFailure[],
 ): HistoryItem => {
   const now = new Date().toISOString();
 
@@ -111,9 +109,9 @@ const buildHistoryItem = (
     id: resultId,
     sourceFormat,
     targetFormat,
-    totalImages: converted.length + failedCount,
+    totalImages: converted.length + failures.length,
     successCount: converted.length,
-    failedCount,
+    failedCount: failures.length,
     totalSizeBefore: converted.reduce(
       (sum, item) => sum + item.originalSize,
       0,
@@ -125,7 +123,7 @@ const buildHistoryItem = (
     ),
     createdAt: now,
     images: converted,
-    failures: [],
+    failures,
   };
 };
 
@@ -133,7 +131,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
   const { t } = useTranslation(['common', 'home', 'errors']);
   const insets = useSafeAreaInsets();
   const haptics = useHaptics();
-  const scrollY = useSharedValue(0);
 
   const selectedConversion = useConversionStore(
     state => state.selectedConversion,
@@ -163,7 +160,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
   const settings = useSettingsStore(state => state.settings);
   const addHistoryItem = useHistoryStore(state => state.addHistoryItem);
 
-  const [detailImage, setDetailImage] = useState<SelectedImage | undefined>();
+  const [detailImages, setDetailImages] = useState<SelectedImage[]>([]);
+  const [detailStartId, setDetailStartId] = useState<string | undefined>();
   const [showExportModal, setShowExportModal] = useState(false);
   const [lastExportDestination, setLastExportDestination] =
     useState<ExportDestination>('gallery');
@@ -198,28 +196,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
   const data = useMemo<GridItem[]>(() => {
     return [...selectedImages, { id: 'add-card', add: true }];
   }, [selectedImages]);
-
-  const headerStyle = useAnimatedStyle(() => {
-    return {
-      transform: [
-        {
-          scale: interpolate(scrollY.value, [0, 60], [1, 0.85]),
-        },
-      ],
-    };
-  });
-
-  const subtitleStyle = useAnimatedStyle(() => {
-    return {
-      opacity: interpolate(scrollY.value, [0, 60], [1, 0]),
-    };
-  });
-
-  const onScroll = (event: {
-    nativeEvent: { contentOffset: { y: number } };
-  }) => {
-    scrollY.value = event.nativeEvent.contentOffset.y;
-  };
 
   const pickImages = async () => {
     const response = await launchImageLibrary({
@@ -267,10 +243,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
     setBatchMode(false);
   };
 
-  const handleConvert = async (destination: ExportDestination = 'gallery') => {
-    const targets = batchMode
-      ? selectedImages.filter(item => item.selected)
-      : selectedImages;
+  const handleConvert = async (
+    destination: ExportDestination = 'gallery',
+    explicitTargets?: SelectedImage[],
+  ) => {
+    const targets =
+      explicitTargets ?? getConversionTargets(selectedImages, batchMode);
     if (targets.length === 0) {
       return;
     }
@@ -321,7 +299,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
       const historyItem = buildHistoryItem(
         conversionResult.conversionId,
         conversionResult.successful,
-        conversionResult.failed.length,
+        conversionResult.failed,
       );
       addHistoryItem(historyItem);
 
@@ -396,25 +374,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
 
   const openResults = () => {
     if (viewingConverted.length > 0) {
-      setDetailImage(viewingConverted[0]);
+      setDetailImages(viewingConverted);
+      setDetailStartId(viewingConverted[0]?.id);
     }
   };
 
   const retryFailed = async () => {
-    const failedIds = new Set(result?.failed.map(item => item.sourceId) ?? []);
-    const retryImages = selectedImages.filter(item => failedIds.has(item.id));
+    const retryImages = getRetryTargets(selectedImages, result?.failed ?? []);
     if (retryImages.length === 0) {
       return;
     }
 
     clearResult();
-    await handleConvert(lastExportDestination);
+    await handleConvert(lastExportDestination, retryImages);
   };
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={[theme.colors.white, theme.colors.gray50]}
+      <View
         style={[styles.header, { paddingTop: insets.top + theme.spacing.md }]}
       >
         {batchMode ? (
@@ -450,17 +427,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
           </View>
         ) : (
           <>
-            <Animated.View style={headerStyle}>
+            <View>
               <AppText variant="displayMedium">{t('home:title')}</AppText>
-            </Animated.View>
-            <Animated.View style={subtitleStyle}>
+            </View>
+            <View>
               <AppText variant="bodySmall" color={theme.colors.gray600}>
                 {t('home:subtitle')}
               </AppText>
-            </Animated.View>
+            </View>
           </>
         )}
-      </LinearGradient>
+      </View>
 
       <View style={styles.formatZone}>
         <View style={styles.modeHeader}>
@@ -469,11 +446,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
             {t(selectedModeMeta.subtitleKey)}
           </AppText>
         </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.formatContent}
-        >
+        <View style={styles.formatContent}>
           {CONVERSIONS.map(conversion => (
             <FormatCard
               key={conversion.id}
@@ -482,7 +455,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
               onPress={setConversion}
             />
           ))}
-        </ScrollView>
+        </View>
       </View>
 
       <View style={styles.previewZone}>
@@ -492,8 +465,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
               icon="upload-cloud"
               title={t('home:empty.title')}
               subtitle={t('home:empty.subtitle')}
-              ctaLabel={t('home:empty.cta')}
-              onPressCta={pickImages}
             />
           </View>
         ) : (
@@ -513,7 +484,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
                   onToggleSelect={() =>
                     toggleImageSelection((item as SelectedImage).id)
                   }
-                  onPress={() => setDetailImage(item as SelectedImage)}
+                  onPress={() => {
+                    const selectedImage = item as SelectedImage;
+                    setDetailImages([selectedImage]);
+                    setDetailStartId(selectedImage.id);
+                  }}
                   onLongPress={() => {
                     setBatchMode(true);
                     toggleImageSelection((item as SelectedImage).id);
@@ -526,8 +501,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
             numColumns={2}
             contentContainerStyle={styles.gridContent}
             columnWrapperStyle={styles.gridColumn}
-            onScroll={onScroll}
-            scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
           />
         )}
@@ -607,16 +580,26 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
         ) : (
           <PrimaryButton
             label={
-              isConverting
+              selectedImages.length === 0
+                ? t('home:empty.cta')
+                : isConverting
                 ? t('home:reducing')
                 : t('home:reduceButton', {
                     count: selectedImages.length,
                   })
             }
-            icon={isConverting ? undefined : 'zap'}
+            icon={
+              isConverting
+                ? undefined
+                : selectedImages.length === 0
+                ? 'upload-cloud'
+                : 'zap'
+            }
             loading={isConverting}
-            disabled={!canReduce}
-            onPress={promptExportDestination}
+            disabled={selectedImages.length > 0 && !canReduce}
+            onPress={
+              selectedImages.length === 0 ? pickImages : promptExportDestination
+            }
           />
         )}
       </View>
@@ -650,15 +633,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
       />
 
       <ImageDetailModal
-        image={detailImage}
-        visible={Boolean(detailImage)}
-        onClose={() => setDetailImage(undefined)}
+        images={detailImages}
+        initialImageId={detailStartId}
+        visible={detailImages.length > 0}
+        onClose={() => {
+          setDetailImages([]);
+          setDetailStartId(undefined);
+        }}
         onDelete={imageId => {
           removeImage(imageId);
-          setDetailImage(undefined);
+          setDetailImages(images => images.filter(item => item.id !== imageId));
         }}
         onReduceAgain={() => {
-          setDetailImage(undefined);
+          setDetailImages([]);
+          setDetailStartId(undefined);
           promptExportDestination();
         }}
       />
@@ -669,7 +657,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.gray50,
+    backgroundColor: theme.colors.background,
   },
   header: {
     paddingHorizontal: 20,
@@ -678,16 +666,17 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   batchHeader: {
-    height: 56,
+    minHeight: 56,
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
   },
   formatZone: {
-    height: 208,
+    minHeight: 300,
     paddingVertical: theme.spacing.md,
   },
   modeHeader: {
@@ -697,11 +686,11 @@ const styles = StyleSheet.create({
   },
   formatContent: {
     paddingHorizontal: theme.spacing.lg,
-    alignItems: 'center',
+    rowGap: theme.spacing.xs,
   },
   previewZone: {
     flex: 1,
-    backgroundColor: theme.colors.gray50,
+    backgroundColor: theme.colors.background,
     borderTopLeftRadius: theme.radius.xl,
     borderTopRightRadius: theme.radius.xl,
     overflow: 'hidden',
@@ -724,9 +713,9 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surfaceRaised,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: theme.colors.gray200,
+    borderTopColor: theme.colors.border,
     paddingHorizontal: theme.spacing.md,
     paddingTop: theme.spacing.sm,
     ...theme.shadows.level3,
@@ -739,7 +728,8 @@ const styles = StyleSheet.create({
   },
   batchButton: {
     flex: 1,
-    height: 56,
+    minHeight: 56,
+    paddingVertical: theme.spacing.xs,
     borderRadius: theme.radius.md,
     alignItems: 'center',
     justifyContent: 'center',

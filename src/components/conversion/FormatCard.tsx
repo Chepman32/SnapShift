@@ -1,7 +1,15 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
+import {
+  interpolate,
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { theme } from '../../theme';
+import { motionTiming } from '../../motion/motion';
 import type { FormatConversion } from '../../types/image';
 import { FORMAT_LABELS, getConversionPresetMeta } from '../../utils/formats';
 import { PressableScale } from '../common/PressableScale';
@@ -22,27 +30,33 @@ export const FormatCard: React.FC<FormatCardProps> = ({
   const { t } = useTranslation(['home']);
   const preset = getConversionPresetMeta(conversion.id);
   const targetColor = theme.formatColors[conversion.target];
+  const selection = useSharedValue(selected ? 1 : 0);
+
+  useEffect(() => {
+    selection.value = withTiming(selected ? 1 : 0, {
+      duration: motionTiming.quick,
+      reduceMotion: ReduceMotion.System,
+    });
+  }, [selected, selection]);
+
+  const selectionStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: interpolate(selection.value, [0, 1], [1, 0.995]) }],
+  }));
 
   return (
     <PressableScale
+      accessibilityRole="radio"
+      accessibilityLabel={t(preset.titleKey)}
+      accessibilityState={{ selected }}
       onPress={() => onPress(conversion.id)}
-      style={[
-        styles.card,
-        {
-          borderColor: selected ? theme.colors.primary : theme.colors.gray200,
-          backgroundColor: selected
-            ? theme.colors.primarySubtle
-            : theme.colors.white,
-          transform: [{ scale: selected ? 1.03 : 1 }],
-        },
+      containerStyle={[
+        styles.cardFrame,
+        selected && styles.cardFrameSelected,
+        selectionStyle,
       ]}
+      style={styles.card}
     >
-      <View style={styles.headerRow}>
-        <View
-          style={[styles.iconCircle, { backgroundColor: `${targetColor}1A` }]}
-        >
-          <Feather name={preset.icon} size={20} color={targetColor} />
-        </View>
+      <View style={styles.formatMark}>
         <View
           style={[styles.outputPill, { backgroundColor: `${targetColor}20` }]}
         >
@@ -52,7 +66,7 @@ export const FormatCard: React.FC<FormatCardProps> = ({
         </View>
       </View>
 
-      <View>
+      <View style={styles.copy}>
         <AppText variant="bodyMedium" style={styles.title}>
           {t(preset.titleKey)}
         </AppText>
@@ -64,30 +78,34 @@ export const FormatCard: React.FC<FormatCardProps> = ({
           {t(preset.subtitleKey)}
         </AppText>
       </View>
+      <View style={[styles.radio, selected && styles.radioSelected]}>
+        {selected ? <Feather name="check" size={14} color={theme.colors.white} /> : null}
+      </View>
     </PressableScale>
   );
 };
 
 const styles = StyleSheet.create({
-  card: {
-    width: 190,
-    minHeight: 156,
-    borderRadius: theme.radius.lg,
-    borderWidth: 2,
-    padding: theme.spacing.md,
-    marginRight: theme.spacing.sm,
-    justifyContent: 'space-between',
-    ...theme.shadows.level2,
+  cardFrame: {
+    width: '100%',
+    minHeight: 76,
+    borderRadius: theme.radius.md,
+    borderWidth: 1.5,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surfaceRaised,
   },
-  headerRow: {
+  cardFrameSelected: {
+    borderColor: theme.colors.primary,
+    backgroundColor: theme.colors.primarySubtle,
+  },
+  card: {
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
   },
-  iconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  formatMark: {
+    width: 58,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -96,10 +114,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: 4,
   },
+  copy: {
+    flex: 1,
+    minWidth: 0,
+    marginHorizontal: theme.spacing.sm,
+  },
   title: {
     marginTop: theme.spacing.xs,
   },
   subtitle: {
     marginTop: 4,
+  },
+  radio: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: theme.colors.gray300,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioSelected: {
+    borderColor: theme.colors.primary,
+    backgroundColor: theme.colors.primary,
   },
 });

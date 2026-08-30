@@ -8,9 +8,15 @@ interface SearchBarProps {
   value: string;
   onChangeText: (value: string) => void;
   placeholder: string;
+  clearLabel?: string;
 }
 
-export const SearchBar: React.FC<SearchBarProps> = ({ value, onChangeText, placeholder }) => {
+export const SearchBar: React.FC<SearchBarProps> = ({
+  value,
+  onChangeText,
+  placeholder,
+  clearLabel = 'Clear search',
+}) => {
   return (
     <View style={styles.container}>
       <Feather name="search" size={18} color={theme.colors.gray500} />
@@ -22,7 +28,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({ value, onChangeText, place
         placeholderTextColor={theme.colors.gray500}
       />
       {value.length > 0 ? (
-        <PressableScale onPress={() => onChangeText('')}>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={clearLabel}
+          hitSlop={8}
+          onPress={() => onChangeText('')}
+          style={styles.clearButton}
+        >
           <Feather name="x-circle" size={18} color={theme.colors.gray500} />
         </PressableScale>
       ) : null}
@@ -32,7 +44,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ value, onChangeText, place
 
 const styles = StyleSheet.create({
   container: {
-    height: 44,
+    minHeight: 48,
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.gray100,
     paddingHorizontal: theme.spacing.sm,
@@ -45,5 +57,11 @@ const styles = StyleSheet.create({
     marginLeft: theme.spacing.xs,
     ...theme.typography.bodyMedium,
     color: theme.colors.gray900,
+  },
+  clearButton: {
+    width: 48,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

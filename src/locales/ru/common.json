@@ -1,5 +1,6 @@
 {
   "appName": "SnapShift",
+  "linkFailed": "Не удалось открыть ссылку.",
   "buttons": {
     "cancel": "Отмена",
     "close": "Закрыть",
@@ -44,13 +45,22 @@
     }
   },
   "result": {
+    "savedMetric": "Сэкономлено {{saved}} — на {{percent}}% меньше",
     "success": {
       "title": "Сжатие завершено",
-      "subtitle": "Сэкономлено {{saved}} ({{percent}}%) на {{count}} фото"
+      "subtitle": "Сэкономлено {{saved}} ({{percent}}%) на {{count}} фото",
+      "subtitle_one": "Успешно сжато {{count}} фото",
+      "subtitle_few": "Успешно сжато {{count}} фото",
+      "subtitle_many": "Успешно сжато {{count}} фото",
+      "subtitle_other": "Успешно сжато {{count}} фото"
     },
     "partial": {
       "title": "Сжато {{successful}} из {{total}} фото",
-      "subtitle": "Не удалось обработать: {{failed}}. Уже сэкономлено {{saved}}"
+      "subtitle": "Не удалось обработать: {{failed}}. Уже сэкономлено {{saved}}",
+      "subtitle_one": "Не удалось обработать {{failed}} фото. Сэкономлено {{saved}}",
+      "subtitle_few": "Не удалось обработать {{failed}} фото. Сэкономлено {{saved}}",
+      "subtitle_many": "Не удалось обработать {{failed}} фото. Сэкономлено {{saved}}",
+      "subtitle_other": "Не удалось обработать {{failed}} фото. Сэкономлено {{saved}}"
     },
     "failure": {
       "title": "Не удалось сжать фото",
@@ -61,6 +71,12 @@
     "reduceMore": "Сжать ещё фото"
   },
   "image": {
-    "reduceAgain": "Сжать ещё раз"
+    "reduceAgain": "Сжать ещё раз",
+    "counter": "{{current}} из {{total}}",
+    "close": "Закрыть просмотр",
+    "share": "Поделиться изображением",
+    "previous": "Предыдущее изображение",
+    "next": "Следующее изображение",
+    "delete": "Удалить изображение"
   }
 }

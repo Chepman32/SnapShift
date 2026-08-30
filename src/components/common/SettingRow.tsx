@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, Switch, View, type ColorValue } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { theme } from '../../theme';
 import { AppText } from './AppText';
@@ -7,7 +7,7 @@ import { PressableScale } from './PressableScale';
 
 interface SettingRowProps {
   icon: string;
-  iconColor?: string;
+  iconColor?: ColorValue;
   title: string;
   subtitle?: string;
   value?: string;
@@ -35,9 +35,17 @@ export const SettingRow: React.FC<SettingRowProps> = ({
       style={[styles.row, !isLast && styles.rowBorder]}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={title}
+      accessibilityState={
+        typeof toggleValue === 'boolean' ? { checked: toggleValue } : undefined
+      }
     >
       <View style={styles.left}>
-        <View style={[styles.iconWrap, { backgroundColor: `${iconColor}1A` }]}>
+        <View
+          style={[
+            styles.iconWrap,
+            { backgroundColor: theme.colors.surfaceMuted },
+          ]}
+        >
           <Feather name={icon} size={20} color={iconColor} />
         </View>
         <View style={styles.textWrap}>
@@ -52,6 +60,8 @@ export const SettingRow: React.FC<SettingRowProps> = ({
       <View style={styles.right}>
         {typeof toggleValue === 'boolean' && onToggle ? (
           <Switch
+            accessibilityLabel={title}
+            accessibilityRole="switch"
             value={toggleValue}
             onValueChange={onToggle}
             trackColor={{ false: theme.colors.gray300, true: theme.colors.primary }}
@@ -73,7 +83,7 @@ export const SettingRow: React.FC<SettingRowProps> = ({
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: 60,
+    minHeight: 72,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -81,7 +91,7 @@ const styles = StyleSheet.create({
   },
   rowBorder: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: theme.colors.gray200,
+    borderBottomColor: theme.colors.border,
   },
   left: {
     flexDirection: 'row',

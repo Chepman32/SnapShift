@@ -46,7 +46,8 @@ const createParticles = (count: number): Particle[] => {
       ty: height * 0.38 + Math.sin(targetAngle) * 54,
       vx: (Math.random() - 0.5) * 8,
       vy: (Math.random() - 0.5) * 8,
-      color: index % 2 === 0 ? '#6366F1' : '#EC4899',
+      color:
+        index % 2 === 0 ? theme.colors.primary : theme.formatColors.jpeg,
     };
   });
 };
@@ -145,10 +146,18 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
 
         <Group transform={[{ translateX: logoShape.x }, { translateY: logoShape.y }]}>
           <RoundedRect x={10} y={10} width={80} height={100} r={24} transform={[{ rotate: -0.2 }]}> 
-            <LinearGradient start={vec(0, 0)} end={vec(80, 100)} colors={['#6366F1', '#8B5CF6']} />
+            <LinearGradient
+              start={vec(0, 0)}
+              end={vec(80, 100)}
+              colors={[theme.colors.primary, theme.formatColors.png]}
+            />
           </RoundedRect>
           <RoundedRect x={50} y={10} width={80} height={100} r={24} transform={[{ rotate: 0.2 }]}> 
-            <LinearGradient start={vec(0, 0)} end={vec(80, 100)} colors={['#EC4899', '#F97316']} />
+            <LinearGradient
+              start={vec(0, 0)}
+              end={vec(80, 100)}
+              colors={[theme.formatColors.jpeg, theme.formatColors.heic]}
+            />
           </RoundedRect>
         </Group>
 
@@ -173,7 +182,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.background,
     zIndex: 20,
   },
   canvas: {

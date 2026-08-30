@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Alert,
   FlatList,
   Image,
   RefreshControl,
@@ -28,6 +27,9 @@ import {
 } from '../../utils/formatters';
 import { FORMAT_LABELS } from '../../utils/formats';
 import { analytics } from '../../services/analytics/analyticsService';
+import { ImageDetailModal } from '../../components/conversion/ImageDetailModal';
+import { UndoSnackbar } from '../../components/common/UndoSnackbar';
+import { countActiveHistoryFilters } from '../../utils/historyFilters';
 
 interface HistoryScreenProps {
   active: boolean;
@@ -120,6 +122,15 @@ const HistoryCard: React.FC<CardProps> = ({
           </AppText>
         </View>
 
+        {item.failedCount > 0 ? (
+          <View style={styles.partialRow}>
+            <Feather name="alert-triangle" size={16} color={theme.colors.warning} />
+            <AppText variant="bodySmall" color={theme.colors.gray700}>
+              {t('history:card.failed', { count: item.failedCount })}
+            </AppText>
+          </View>
+        ) : null}
+
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -154,7 +165,7 @@ const HistoryCard: React.FC<CardProps> = ({
             style={styles.cardActionButton}
           >
             <Feather
-              name="folder-open"
+              name="image"
               size={18}
               color={theme.colors.primary}
             />
@@ -212,6 +223,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
   const setFilter = useHistoryStore(state => state.setFilter);
   const clearFilter = useHistoryStore(state => state.clearFilter);
   const deleteHistoryItem = useHistoryStore(state => state.deleteHistoryItem);
+  const addHistoryItem = useHistoryStore(state => state.addHistoryItem);
   const hydrate = useHistoryStore(state => state.hydrate);
   const loadMore = useHistoryStore(state => state.loadMore);
   const filteredHistory = useHistoryStore(state => state.filteredHistory);
@@ -219,6 +231,8 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
 
   const [refreshing, setRefreshing] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const [viewingItem, setViewingItem] = useState<HistoryItem | undefined>();
+  const [deletedItem, setDeletedItem] = useState<HistoryItem | undefined>();
 
   useEffect(() => {
     if (active) {
@@ -228,6 +242,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
 
   const visibleItems = pagedHistory();
   const filtered = filteredHistory();
+  const activeFilterCount = countActiveHistoryFilters(filter);
 
   const emptyMode = useMemo(() => {
     if (history.length === 0) {
@@ -261,18 +276,12 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
   };
 
   const handleDelete = (id: string) => {
-    Alert.alert(
-      t('history:deleteConfirmation.title'),
-      t('history:deleteConfirmation.message'),
-      [
-        { text: t('common:buttons.cancel'), style: 'cancel' },
-        {
-          text: t('history:actions.delete'),
-          style: 'destructive',
-          onPress: () => deleteHistoryItem(id),
-        },
-      ],
-    );
+    const item = history.find(candidate => candidate.id === id);
+    if (!item) {
+      return;
+    }
+    deleteHistoryItem(id);
+    setDeletedItem(item);
   };
 
   const applyFilter = (next: HistoryFilter) => {
@@ -288,10 +297,19 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
         <View style={styles.titleRow}>
           <AppText variant="displayMedium">{t('history:title')}</AppText>
           <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={t('history:filters.title')}
             onPress={() => setShowFilters(true)}
             style={styles.filterButton}
           >
             <Feather name="filter" size={20} color={theme.colors.gray700} />
+            {activeFilterCount > 0 ? (
+              <View style={styles.filterBadge}>
+                <AppText variant="captionSmall" color={theme.colors.white}>
+                  {activeFilterCount}
+                </AppText>
+              </View>
+            ) : null}
           </PressableScale>
         </View>
 
@@ -299,6 +317,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
           value={filter.query}
           onChangeText={value => setFilter({ query: value })}
           placeholder={t('history:searchPlaceholder')}
+          clearLabel={t('history:clearSearch')}
         />
       </View>
 
@@ -367,13 +386,13 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
                       {formatDateLabel(item.createdAt, i18n.language, {
                         today: t('history:date.today'),
                         yesterday: t('history:date.yesterday'),
-                      }).toUpperCase()}
+                      })}
                     </AppText>
                   ) : null}
 
                   <HistoryCard
                     item={item}
-                    onView={() => {}}
+                    onView={setViewingItem}
                     onShare={handleShare}
                     onDelete={handleDelete}
                   />
@@ -409,6 +428,33 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
         onApply={applyFilter}
         onClear={clearFilter}
       />
+
+      <ImageDetailModal
+        images={viewingItem?.images.map(image => ({
+          ...image,
+          uri: image.outputUri,
+          sourceUri: image.outputUri,
+          thumbnailUri: image.outputUri,
+        }))}
+        visible={Boolean(viewingItem)}
+        onClose={() => setViewingItem(undefined)}
+        onReduceAgain={() => {
+          setViewingItem(undefined);
+          onGoHome();
+        }}
+      />
+
+      {deletedItem ? (
+        <UndoSnackbar
+          message={t('history:undo.deleted')}
+          undoLabel={t('history:undo.action')}
+          onDismiss={() => setDeletedItem(undefined)}
+          onUndo={() => {
+            addHistoryItem(deletedItem);
+            setDeletedItem(undefined);
+          }}
+        />
+      ) : null}
     </View>
   );
 };
@@ -416,10 +462,10 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.gray50,
+    backgroundColor: theme.colors.background,
   },
   header: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surfaceRaised,
     paddingHorizontal: theme.spacing.lg,
     paddingBottom: theme.spacing.md,
     ...theme.shadows.level1,
@@ -430,10 +476,22 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   filterButton: {
-    width: 40,
-    height: 40,
+    width: 48,
+    height: 48,
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.gray100,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterBadge: {
+    position: 'absolute',
+    top: 3,
+    right: 3,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: theme.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -449,7 +507,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   card: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surfaceRaised,
     borderRadius: theme.radius.lg,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.sm,
@@ -481,6 +539,13 @@ const styles = StyleSheet.create({
   thumbnailRow: {
     marginTop: theme.spacing.sm,
   },
+  partialRow: {
+    minHeight: 32,
+    marginTop: theme.spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: theme.spacing.xs,
+  },
   thumbnailContent: {
     columnGap: theme.spacing.xs,
   },
@@ -489,27 +554,27 @@ const styles = StyleSheet.create({
     height: 72,
     borderRadius: theme.radius.sm,
     borderWidth: 1,
-    borderColor: theme.colors.gray200,
+    borderColor: theme.colors.border,
   },
   overflowThumb: {
     width: 72,
     height: 72,
     borderRadius: theme.radius.sm,
-    backgroundColor: 'rgba(23,23,23,0.7)',
+    backgroundColor: theme.colors.thumbnailOverlay,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardActions: {
     marginTop: theme.spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: theme.colors.gray200,
+    borderTopColor: theme.colors.border,
     paddingTop: theme.spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
   },
   cardActionButton: {
     flex: 1,
-    height: 36,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -1,16 +1,20 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
+  type ColorValue,
   Linking,
   ScrollView,
   Share,
   StyleSheet,
+  type ViewStyle,
   View,
 } from 'react-native';
 import BottomSheet, {
   BottomSheetBackdrop,
   BottomSheetView,
+  useBottomSheetSpringConfigs,
 } from '@gorhom/bottom-sheet';
+import { ReduceMotion } from 'react-native-reanimated';
 import Feather from 'react-native-vector-icons/Feather';
 import RNFS from 'react-native-fs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,10 +31,23 @@ import { fileSystemService } from '../../services/file-system/fileSystemService'
 import type { AppSettings } from '../../types/image';
 import { formatBytes } from '../../utils/formatters';
 import { analytics } from '../../services/analytics/analyticsService';
+import { getSpringConfig } from '../../motion/motion';
 
 interface SettingsScreenProps {
   active: boolean;
 }
+
+const renderSettingsBackdrop = (
+  props: React.ComponentProps<typeof BottomSheetBackdrop>,
+) => (
+  <BottomSheetBackdrop
+    {...props}
+    opacity={0.35}
+    appearsOnIndex={0}
+    disappearsOnIndex={-1}
+    pressBehavior="close"
+  />
+);
 
 type SettingsSheetMode =
   | 'quality'
@@ -38,6 +55,18 @@ type SettingsSheetMode =
   | 'appearance'
   | 'language'
   | null;
+
+const getStorageSegmentStyle = (
+  size: number,
+  totalSize: number,
+  backgroundColor: ColorValue,
+): ViewStyle => ({
+  width:
+    totalSize === 0
+      ? '0%'
+      : (`${(size / totalSize) * 100}%` as `${number}%`),
+  backgroundColor,
+});
 
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
   const { t } = useTranslation(['common', 'settings']);
@@ -58,7 +87,16 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
   const history = useHistoryStore(state => state.history);
 
   const bottomSheetRef = useRef<BottomSheet>(null);
-  const snapPoints = useMemo(() => ['40%'], []);
+  const snapPoints = useMemo(() => ['70%'], []);
+  const modalSpring = getSpringConfig('modal');
+  const sheetAnimationConfigs = useBottomSheetSpringConfigs({
+    damping: modalSpring.damping,
+    stiffness: modalSpring.stiffness,
+    mass: modalSpring.mass,
+    energyThreshold: 0.000001,
+    overshootClamping: false,
+    reduceMotion: ReduceMotion.System,
+  });
 
   useEffect(() => {
     if (active) {
@@ -420,41 +458,31 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
               <View
                 style={[
                   styles.storageSegment,
-                  {
-                    width:
-                      storage.totalSize === 0
-                        ? '0%'
-                        : `${
-                            (storage.originalsSize / storage.totalSize) * 100
-                          }%`,
-                    backgroundColor: theme.colors.primary,
-                  },
+                  getStorageSegmentStyle(
+                    storage.originalsSize,
+                    storage.totalSize,
+                    theme.colors.primary,
+                  ),
                 ]}
               />
               <View
                 style={[
                   styles.storageSegment,
-                  {
-                    width:
-                      storage.totalSize === 0
-                        ? '0%'
-                        : `${
-                            (storage.convertedSize / storage.totalSize) * 100
-                          }%`,
-                    backgroundColor: theme.formatColors.png,
-                  },
+                  getStorageSegmentStyle(
+                    storage.convertedSize,
+                    storage.totalSize,
+                    theme.formatColors.png,
+                  ),
                 ]}
               />
               <View
                 style={[
                   styles.storageSegment,
-                  {
-                    width:
-                      storage.totalSize === 0
-                        ? '0%'
-                        : `${(storage.cacheSize / storage.totalSize) * 100}%`,
-                    backgroundColor: theme.colors.gray400,
-                  },
+                  getStorageSegmentStyle(
+                    storage.cacheSize,
+                    storage.totalSize,
+                    theme.colors.gray400,
+                  ),
                 ]}
               />
             </View>
@@ -534,33 +562,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
         <SectionHeader title={t('settings:sections.about')} />
         <View style={styles.card}>
           <SettingRow
-            icon="star"
-            iconColor={theme.colors.warning}
-            title={t('settings:about.rate')}
-            subtitle={t('settings:about.rateDescription')}
-            onPress={() => Linking.openURL('https://apps.apple.com')}
-          />
-
-          <SettingRow
-            icon="shield"
-            iconColor={theme.colors.success}
-            title={t('settings:about.privacy')}
-            subtitle={t('settings:about.privacyDescription')}
-            onPress={() => Linking.openURL('https://example.com/privacy')}
-          />
-
-          <SettingRow
-            icon="file-text"
-            iconColor={theme.colors.info}
-            title={t('settings:about.terms')}
-            onPress={() => Linking.openURL('https://example.com/terms')}
-          />
-
-          <SettingRow
             icon="code"
             iconColor={theme.colors.gray700}
             title={t('settings:about.licenses')}
-            onPress={() => Linking.openURL('https://github.com')}
+            onPress={() =>
+              Linking.openURL('https://github.com/Chepman32/SnapShift').catch(
+                () => Alert.alert(t('common:linkFailed')),
+              )
+            }
             isLast
           />
         </View>
@@ -611,11 +620,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
         ref={bottomSheetRef}
         index={-1}
         snapPoints={snapPoints}
+        animationConfigs={sheetAnimationConfigs}
+        animateOnMount
         enablePanDownToClose
+        overDragResistanceFactor={2.15}
         onClose={() => setSheetMode(null)}
-        backdropComponent={props => (
-          <BottomSheetBackdrop {...props} opacity={0.35} />
-        )}
+        backdropComponent={renderSettingsBackdrop}
         backgroundStyle={styles.sheetBackground}
         handleIndicatorStyle={styles.sheetHandle}
       >
@@ -628,10 +638,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.gray50,
+    backgroundColor: theme.colors.background,
   },
   header: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surfaceRaised,
     paddingHorizontal: theme.spacing.lg,
     paddingBottom: theme.spacing.md,
     ...theme.shadows.level1,
@@ -640,7 +650,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   card: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surfaceRaised,
     borderRadius: theme.radius.lg,
     overflow: 'hidden',
     marginBottom: theme.spacing.md,
@@ -677,11 +687,11 @@ const styles = StyleSheet.create({
   clearCacheButton: {
     marginTop: theme.spacing.md,
     width: '100%',
-    height: 52,
+    minHeight: 52,
     borderRadius: theme.radius.md,
   },
   sheetBackground: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surfaceRaised,
     borderTopLeftRadius: theme.radius.xl,
     borderTopRightRadius: theme.radius.xl,
   },
@@ -701,7 +711,7 @@ const styles = StyleSheet.create({
   optionRow: {
     borderRadius: theme.radius.md,
     borderWidth: 1,
-    borderColor: theme.colors.gray200,
+    borderColor: theme.colors.border,
     padding: theme.spacing.md,
   },
 });

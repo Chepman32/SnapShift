@@ -1,5 +1,6 @@
 {
   "appName": "SnapShift",
+  "linkFailed": "Couldn't open this link.",
   "buttons": {
     "cancel": "Cancel",
     "close": "Close",
@@ -31,7 +32,7 @@
     "imagesPerSecond_many": "{{count}} images/sec",
     "imagesPerSecond_other": "{{count}} images/sec",
     "current": "Reducing image {{current}} of {{total}}",
-    "preparing": "Preparing reduction...",
+    "preparing": "Preparing reduction…",
     "complete": "{{percentage}}% Complete",
     "cancel": {
       "title": "Cancel Reduction?",
@@ -39,18 +40,27 @@
       "emptyMessage": "Stop this reduction?",
       "keep": "Keep Reducing",
       "stop": "Stop",
-      "cancelling": "Cancelling...",
+      "cancelling": "Cancelling…",
       "action": "Cancel Reduction"
     }
   },
   "result": {
+    "savedMetric": "Saved {{saved}} — {{percent}}% smaller",
     "success": {
       "title": "Reduction Complete",
-      "subtitle": "Saved {{saved}} ({{percent}}%) across {{count}} images"
+      "subtitle": "Saved {{saved}} ({{percent}}%) across {{count}} images",
+      "subtitle_one": "Reduced {{count}} image successfully",
+      "subtitle_few": "Reduced {{count}} images successfully",
+      "subtitle_many": "Reduced {{count}} images successfully",
+      "subtitle_other": "Reduced {{count}} images successfully"
     },
     "partial": {
       "title": "{{successful}} of {{total}} images reduced",
-      "subtitle": "{{failed}} images failed. Saved {{saved}} so far"
+      "subtitle": "{{failed}} images failed. Saved {{saved}} so far",
+      "subtitle_one": "{{failed}} image failed. Saved {{saved}} so far",
+      "subtitle_few": "{{failed}} images failed. Saved {{saved}} so far",
+      "subtitle_many": "{{failed}} images failed. Saved {{saved}} so far",
+      "subtitle_other": "{{failed}} images failed. Saved {{saved}} so far"
     },
     "failure": {
       "title": "Reduction Failed",
@@ -61,6 +71,12 @@
     "reduceMore": "Reduce More Images"
   },
   "image": {
-    "reduceAgain": "Reduce Again"
+    "reduceAgain": "Reduce Again",
+    "counter": "{{current}} of {{total}}",
+    "close": "Close image viewer",
+    "share": "Share image",
+    "previous": "Previous image",
+    "next": "Next image",
+    "delete": "Delete image"
   }
 }

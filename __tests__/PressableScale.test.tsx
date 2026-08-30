@@ -1,34 +1,48 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { PressableScale } from '../src/components/common/PressableScale';
 
-const mockWithSpring = jest.fn((value: number) => value);
+const mockWithTiming = jest.fn((value: number, _config?: object) => value);
 
 jest.mock('react-native-reanimated', () => {
-  const { View } = require('react-native');
+  const ReactLib = require('react');
+  const { Pressable, View } = require('react-native');
 
   return {
     __esModule: true,
-    default: { View },
-    interpolate: (_value: number, _input: number[], output: number[]) => output[0],
+    default: {
+      View,
+      createAnimatedComponent: () =>
+        ReactLib.forwardRef((props: object, ref: unknown) =>
+          ReactLib.createElement(Pressable, { ...props, ref }),
+        ),
+    },
+    interpolate: (_value: number, _input: number[], output: number[]) =>
+      output[0],
     ReduceMotion: { System: 'system' },
     useAnimatedStyle: (factory: () => object) => factory(),
     useSharedValue: (value: number) => ({ value }),
-    withSpring: (value: number, config: object) => mockWithSpring(value, config),
+    withTiming: (value: number, config: object) =>
+      mockWithTiming(value, config),
   };
 });
 
 describe('PressableScale', () => {
   beforeEach(() => {
-    mockWithSpring.mockClear();
+    mockWithTiming.mockClear();
   });
 
-  it('compresses quickly and releases with an opposing spring velocity', () => {
+  it('keeps layout ownership on the animated pressable', () => {
     let renderer: TestRenderer.ReactTestRenderer | undefined;
 
     act(() => {
       renderer = TestRenderer.create(
-        <PressableScale accessibilityLabel="Animated action">
+        <PressableScale
+          accessibilityLabel="Animated action"
+          containerStyle={{ flex: 1 }}
+          style={{ minHeight: 48 }}
+        >
           <></>
         </PressableScale>,
       );
@@ -46,16 +60,41 @@ describe('PressableScale', () => {
       throw new Error('Expected the native pressable layer to render');
     }
 
+    const rendered = renderer.toJSON();
+    expect(Array.isArray(rendered)).toBe(false);
+    expect(
+      rendered && !Array.isArray(rendered) ? rendered.props.accessibilityLabel : null,
+    ).toBe('Animated action');
+    expect(StyleSheet.flatten(pressable.props.style)).toEqual(
+      expect.objectContaining({ flex: 1, minHeight: 48 }),
+    );
+  });
+
+  it('uses quiet timing feedback for ordinary presses', () => {
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      renderer = TestRenderer.create(
+        <PressableScale accessibilityLabel="Animated action">
+          <></>
+        </PressableScale>,
+      );
+    });
+
+    const pressable = renderer!.root
+      .findAllByProps({ accessibilityLabel: 'Animated action' })
+      .find(node => typeof node.props.onPressIn === 'function')!;
+
     act(() => pressable.props.onPressIn({}));
-    expect(mockWithSpring).toHaveBeenLastCalledWith(
+    expect(mockWithTiming).toHaveBeenLastCalledWith(
       1,
-      expect.objectContaining({ velocity: 3.2, reduceMotion: 'system' }),
+      expect.objectContaining({ duration: 160, reduceMotion: 'system' }),
     );
 
     act(() => pressable.props.onPressOut({}));
-    expect(mockWithSpring).toHaveBeenLastCalledWith(
+    expect(mockWithTiming).toHaveBeenLastCalledWith(
       0,
-      expect.objectContaining({ velocity: -2.2, reduceMotion: 'system' }),
+      expect.objectContaining({ duration: 160, reduceMotion: 'system' }),
     );
   });
 });

@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { MotionModal } from '../src/components/common/MotionModal';
 
-const mockWithSpring = jest.fn((value: number) => value);
+const mockWithSpring = jest.fn((value: number, _config?: object) => value);
 const mockWithTiming = jest.fn(
   (value: number, _config: object, callback?: (finished: boolean) => void) => {
     callback?.(true);
@@ -25,7 +25,8 @@ jest.mock('react-native-reanimated', () => {
     runOnJS: (callback: (...args: unknown[]) => unknown) => callback,
     useAnimatedStyle: (factory: () => object) => factory(),
     useSharedValue: (value: number) => ({ value }),
-    withSpring: (value: number, config: object) => mockWithSpring(value, config),
+    withSpring: (value: number, config: object) =>
+      mockWithSpring(value, config),
     withTiming: (
       value: number,
       config: object,
@@ -83,11 +84,19 @@ describe('MotionModal', () => {
 
     expect(mockWithSpring).toHaveBeenCalledWith(
       1,
-      expect.objectContaining({ damping: 21, stiffness: 210, reduceMotion: 'system' }),
+      expect.objectContaining({
+        damping: 21,
+        stiffness: 210,
+        reduceMotion: 'system',
+      }),
     );
-    expect(renderer.root.findByProps({ testID: 'motion-content' })).toBeTruthy();
+    expect(
+      renderer.root.findByProps({ testID: 'motion-content' }),
+    ).toBeTruthy();
 
-    act(() => renderer!.root.findByProps({ testID: 'motion-overlay' }).props.onPress());
+    act(() =>
+      renderer!.root.findByProps({ testID: 'motion-overlay' }).props.onPress(),
+    );
     expect(onRequestClose).toHaveBeenCalledTimes(1);
   });
 

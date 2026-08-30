@@ -12,7 +12,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, right }) =>
   return (
     <View style={styles.container}>
       <AppText variant="captionLarge" color={theme.colors.gray600} style={styles.title}>
-        {title.toUpperCase()}
+        {title}
       </AppText>
       {right}
     </View>

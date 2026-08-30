@@ -11,8 +11,9 @@
   "reduceButton_few": "Reduce {{count}} Images",
   "reduceButton_many": "Reduce {{count}} Images",
   "reduceButton_other": "Reduce {{count}} Images",
-  "reducing": "Reducing...",
+  "reducing": "Reducing…",
   "addMore": "Add More",
+  "removeImage": "Remove {{name}}",
   "presets": {
     "compatible": {
       "title": "Universal",

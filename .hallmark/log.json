@@ -1,0 +1,10 @@
+[
+  {
+    "date": "2026-08-30",
+    "scope": "app",
+    "macrostructure": "Workbench",
+    "theme": "Cobalt-adjacent SnapShift indigo",
+    "enrichment": "none",
+    "brief": "SnapShift native UI correctness, accessibility, trust, and visual restraint"
+  }
+]

@@ -10,6 +10,7 @@ export const storageKeys = {
   queue: 'queue',
   analyticsOptOut: 'analytics_opt_out',
   crashRecoveryFlag: 'crash_recovery_flag',
+  onboarding: 'onboarding_v1',
 } as const;
 
 export const readJson = <T>(key: string, fallback: T): T => {

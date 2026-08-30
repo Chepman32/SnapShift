@@ -13,6 +13,7 @@
   "reduceButton_other": "Сжать {{count}} фото",
   "reducing": "Сжимаем…",
   "addMore": "Добавить ещё",
+  "removeImage": "Удалить {{name}}",
   "presets": {
     "compatible": {
       "title": "Универсальный",

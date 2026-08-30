@@ -1,6 +1,7 @@
 {
   "title": "История сжатия",
   "searchPlaceholder": "Поиск по обработанным пакетам…",
+  "clearSearch": "Очистить поиск по истории",
   "empty": {
     "title": "История пока пуста",
     "subtitle": "Здесь появятся обработанные наборы фото",
@@ -22,10 +23,13 @@
   },
   "filters": {
     "title": "Фильтр пакетов",
+    "titleWithCount": "Фильтр пакетов ({{count}})",
     "close": "Закрыть",
     "dateRange": "Период",
     "outputFormat": "Формат на выходе",
     "finalBatchSize": "Размер пакета (МБ)",
+    "maximumSize": "Максимальный размер файла",
+    "upTo": "До {{size}} МБ",
     "allTime": "За всё время",
     "today": "Сегодня",
     "thisWeek": "Эта неделя",
@@ -41,6 +45,10 @@
     "images_few": "{{count}} фото",
     "images_many": "{{count}} фото",
     "images_other": "{{count}} фото",
+    "failed_one": "Не обработано: {{count}} фото",
+    "failed_few": "Не обработано: {{count}} фото",
+    "failed_many": "Не обработано: {{count}} фото",
+    "failed_other": "Не обработано: {{count}} фото",
     "savedBytes": "Сэкономлено: {{size}}",
     "loadingMore": "Загружаем ещё…"
   },
@@ -54,6 +62,10 @@
     "message_few": "Сжато {{count}} фото",
     "message_many": "Сжато {{count}} фото",
     "message_other": "Сжато {{count}} фото"
+  },
+  "undo": {
+    "deleted": "Пакет удалён",
+    "action": "Отменить"
   },
   "deleteConfirmation": {
     "title": "Удалить пакет?",

@@ -2,11 +2,16 @@ import React from 'react';
 import {
   ActivityIndicator,
   StyleSheet,
-  View,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+  ReduceMotion,
+} from 'react-native-reanimated';
 import { theme } from '../../theme';
 import { AppText } from './AppText';
 import { PressableScale } from './PressableScale';
@@ -54,33 +59,56 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   }[variant];
 
   const isDisabled = disabled || loading;
+  const contentLayout = LinearTransition.duration(160).reduceMotion(
+    ReduceMotion.System,
+  );
 
   return (
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
+      containerStyle={styles.motionContainer}
       disabled={isDisabled}
       onPress={onPress}
       style={[
         styles.container,
         {
-          backgroundColor: isDisabled ? theme.colors.gray200 : palette.background,
+          backgroundColor: isDisabled
+            ? theme.colors.gray200
+            : palette.background,
           borderColor: isDisabled ? theme.colors.gray300 : palette.border,
         },
         style,
       ]}
     >
-      <View style={styles.content}>
+      <Animated.View layout={contentLayout} style={styles.content}>
         {loading ? (
-          <ActivityIndicator color={variant === 'secondary' ? theme.colors.gray700 : theme.colors.white} />
+          <Animated.View
+            entering={FadeIn.duration(140).reduceMotion(ReduceMotion.System)}
+            exiting={FadeOut.duration(100).reduceMotion(ReduceMotion.System)}
+            style={styles.loadingWrap}
+          >
+            <ActivityIndicator
+              color={
+                variant === 'secondary'
+                  ? theme.colors.gray700
+                  : theme.colors.white
+              }
+            />
+          </Animated.View>
         ) : null}
         {!loading && icon ? (
-          <Feather
-            name={icon}
-            size={18}
-            color={isDisabled ? theme.colors.gray500 : palette.text}
+          <Animated.View
+            entering={FadeIn.duration(140).reduceMotion(ReduceMotion.System)}
+            exiting={FadeOut.duration(100).reduceMotion(ReduceMotion.System)}
             style={styles.icon}
-          />
+          >
+            <Feather
+              name={icon}
+              size={18}
+              color={isDisabled ? theme.colors.gray500 : palette.text}
+            />
+          </Animated.View>
         ) : null}
         <AppText
           variant="titleMedium"
@@ -89,14 +117,19 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
         >
           {label}
         </AppText>
-      </View>
+      </Animated.View>
     </PressableScale>
   );
 };
 
 const styles = StyleSheet.create({
+  motionContainer: {
+    alignSelf: 'stretch',
+  },
   container: {
-    height: 56,
+    minHeight: 56,
+    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.md,
     borderRadius: theme.radius.lg,
     borderWidth: 1,
     alignItems: 'center',
@@ -109,6 +142,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   icon: {
+    marginRight: theme.spacing.xs,
+  },
+  loadingWrap: {
     marginRight: theme.spacing.xs,
   },
   label: {

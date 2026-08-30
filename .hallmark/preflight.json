@@ -1,0 +1,42 @@
+{
+  "date": "2026-08-30",
+  "scope": "app",
+  "framework": "React Native 0.84 with TypeScript, Reanimated 4, Gesture Handler, Zustand, and i18next",
+  "existingDesignSystem": {
+    "source": "src/theme",
+    "font": "platform system fonts (SF Pro on iOS)",
+    "palette": "indigo accent with neutral gray scale",
+    "spacing": "4-point named scale",
+    "motion": "timing and spring tokens with Reanimated",
+    "designDocument": "none before this pass"
+  },
+  "findings": [
+    "Static theme colors make the appearance setting non-functional.",
+    "PressableScale inserts an outer layout wrapper that breaks flex and grid ownership.",
+    "Fixed-height controls conflict with 1.8x text scaling and long translations.",
+    "Springs and entrance animations are applied more broadly than the product hierarchy warrants.",
+    "Result and history actions do not consistently expose the complete converted output set."
+  ],
+  "lockedDirection": {
+    "audience": "everyday mobile users",
+    "useCase": "fast, trustworthy batch image reduction",
+    "tone": "soft-utilitarian",
+    "genre": "modern-minimal",
+    "macrostructure": "Workbench",
+    "theme": "Cobalt-adjacent, retaining SnapShift indigo"
+  },
+  "preEmitCritique": {
+    "philosophy": 5,
+    "hierarchy": 5,
+    "execution": 4,
+    "specificity": 5,
+    "restraint": 5,
+    "variety": 5
+  },
+  "slopTest": "pass — native-app applicable gates reviewed; web-only CSS, hero, nav, and footer gates are not applicable",
+  "visualVerification": [
+    "Android light mode at 1080x2424",
+    "Android dark mode at 1080x2424",
+    "Large system text scale without clipping or duplicate primary actions"
+  ]
+}

@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 360,
     borderRadius: theme.radius.xl,
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surfaceRaised,
     padding: theme.spacing.lg,
     ...theme.shadows.level5,
   },

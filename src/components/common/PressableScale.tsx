@@ -10,9 +10,9 @@ import Animated, {
   ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
+  withTiming,
 } from 'react-native-reanimated';
-import { getSpringConfig, motionDistance } from '../../motion/motion';
+import { motionDistance, motionTiming } from '../../motion/motion';
 
 interface PressableScaleProps extends PressableProps {
   children: React.ReactNode;
@@ -21,6 +21,8 @@ interface PressableScaleProps extends PressableProps {
   pressedScale?: number;
 }
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 export const PressableScale: React.FC<PressableScaleProps> = ({
   children,
   containerStyle,
@@ -28,6 +30,7 @@ export const PressableScale: React.FC<PressableScaleProps> = ({
   pressedScale = 0.96,
   onPressIn,
   onPressOut,
+  accessibilityRole,
   ...rest
 }) => {
   const pressed = useSharedValue(0);
@@ -47,27 +50,28 @@ export const PressableScale: React.FC<PressableScaleProps> = ({
   });
 
   return (
-    <Animated.View style={[containerStyle, animatedStyle]}>
-      <Pressable
-        {...rest}
-        onPressIn={event => {
-          pressed.value = withSpring(1, {
-            ...getSpringConfig('interaction', 3.2),
-            reduceMotion: ReduceMotion.System,
-          });
-          onPressIn?.(event);
-        }}
-        onPressOut={event => {
-          pressed.value = withSpring(0, {
-            ...getSpringConfig('interaction', -2.2),
-            reduceMotion: ReduceMotion.System,
-          });
-          onPressOut?.(event);
-        }}
-        style={style}
-      >
-        {children}
-      </Pressable>
-    </Animated.View>
+    <AnimatedPressable
+      {...rest}
+      accessibilityRole={
+        accessibilityRole ?? (rest.onPress ? 'button' : undefined)
+      }
+      onPressIn={event => {
+        pressed.value = withTiming(1, {
+          duration: motionTiming.quick,
+          reduceMotion: ReduceMotion.System,
+        });
+        onPressIn?.(event);
+      }}
+      onPressOut={event => {
+        pressed.value = withTiming(0, {
+          duration: motionTiming.quick,
+          reduceMotion: ReduceMotion.System,
+        });
+        onPressOut?.(event);
+      }}
+      style={[containerStyle, style, animatedStyle]}
+    >
+      {children}
+    </AnimatedPressable>
   );
 };

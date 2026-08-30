@@ -1,6 +1,7 @@
 {
   "title": "Reduction History",
-  "searchPlaceholder": "Search reduced batches...",
+  "searchPlaceholder": "Search reduced batches…",
+  "clearSearch": "Clear history search",
   "empty": {
     "title": "No Reduction History",
     "subtitle": "Reduced image batches will appear here",
@@ -22,10 +23,13 @@
   },
   "filters": {
     "title": "Filter History",
+    "titleWithCount": "Filter History ({{count}})",
     "close": "Close",
     "dateRange": "Date Range",
     "outputFormat": "Output Format",
     "finalBatchSize": "Final Batch Size (MB)",
+    "maximumSize": "Maximum file size",
+    "upTo": "Up to {{size}} MB",
     "allTime": "All Time",
     "today": "Today",
     "thisWeek": "This Week",
@@ -41,8 +45,12 @@
     "images_few": "{{count}} images",
     "images_many": "{{count}} images",
     "images_other": "{{count}} images",
+    "failed_one": "{{count}} image failed",
+    "failed_few": "{{count}} images failed",
+    "failed_many": "{{count}} images failed",
+    "failed_other": "{{count}} images failed",
     "savedBytes": "Saved: {{size}}",
-    "loadingMore": "Loading more..."
+    "loadingMore": "Loading more…"
   },
   "date": {
     "today": "Today",
@@ -54,6 +62,10 @@
     "message_few": "Reduced {{count}} images",
     "message_many": "Reduced {{count}} images",
     "message_other": "Reduced {{count}} images"
+  },
+  "undo": {
+    "deleted": "Batch deleted",
+    "action": "Undo"
   },
   "deleteConfirmation": {
     "title": "Delete reduction batch?",
