@@ -3,7 +3,7 @@ import type { ImageFormat, AppSettings } from '../../types/image';
 import { FORMAT_EXTENSIONS } from '../../utils/formats';
 import { id } from '../../utils/id';
 
-const ROOT = `${RNFS.DocumentDirectoryPath}/SnapShift`;
+const ROOT = `${RNFS.DocumentDirectoryPath}/Uzhimator`;
 const ORIGINALS_DIR = `${ROOT}/Originals`;
 const CONVERTED_DIR = `${ROOT}/Reduced`;
 const THUMBNAILS_DIR = `${ROOT}/Thumbnails`;

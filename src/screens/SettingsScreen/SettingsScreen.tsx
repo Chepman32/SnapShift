@@ -159,7 +159,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
     const csv = `${header}${rows}`;
     const path = `${
       RNFS.TemporaryDirectoryPath
-    }/snapshift-history-${Date.now()}.csv`;
+    }/uzhimator-history-${Date.now()}.csv`;
     await RNFS.writeFile(path, csv, 'utf8');
 
     await Share.share({
@@ -566,7 +566,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
             iconColor={theme.colors.gray700}
             title={t('settings:about.licenses')}
             onPress={() =>
-              Linking.openURL('https://github.com/Chepman32/SnapShift').catch(
+              Linking.openURL('https://github.com/Chepman32/Uzhimator').catch(
                 () => Alert.alert(t('common:linkFailed')),
               )
             }

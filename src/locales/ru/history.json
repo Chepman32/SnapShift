@@ -57,7 +57,7 @@
     "yesterday": "Вчера"
   },
   "share": {
-    "title": "Сжатые фото SnapShift",
+    "title": "Сжатые фото Ужиматор",
     "message_one": "Сжато {{count}} фото",
     "message_few": "Сжато {{count}} фото",
     "message_many": "Сжато {{count}} фото",

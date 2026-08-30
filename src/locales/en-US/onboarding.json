@@ -75,7 +75,7 @@
     "general": {
       "title": "Ready when your photos are"
     },
-    "subtitle": "SnapShift will start with {{quality}} quality. You can change it anytime in Settings.",
+    "subtitle": "Ужиматор will start with {{quality}} quality. You can change it anytime in Settings.",
     "local": "Photos are processed on this device",
     "preset": "A good place to start",
     "compatible": "Compatible JPEG",

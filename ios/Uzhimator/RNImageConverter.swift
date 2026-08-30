@@ -6,7 +6,7 @@ import React
 
 @objc(RNImageConverter)
 class RNImageConverter: NSObject {
-  private let queue = DispatchQueue(label: "com.snapshift.converter", qos: .userInitiated)
+  private let queue = DispatchQueue(label: "com.uzhimator.converter", qos: .userInitiated)
   private var cancelledIds: Set<String> = []
   private let lock = NSLock()
 
@@ -175,7 +175,7 @@ class RNImageConverter: NSObject {
         appropriateFor: nil,
         create: true
       )
-      .appendingPathComponent("SnapShift")
+      .appendingPathComponent("Uzhimator")
       .appendingPathComponent("Converted")
       .appendingPathComponent(folder)
 

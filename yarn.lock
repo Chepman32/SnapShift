@@ -2868,9 +2868,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"SnapShift@workspace:.":
+"Uzhimator@workspace:.":
   version: 0.0.0-use.local
-  resolution: "SnapShift@workspace:."
+  resolution: "Uzhimator@workspace:."
   dependencies:
     "@babel/core": "npm:^7.25.2"
     "@babel/preset-env": "npm:^7.25.3"

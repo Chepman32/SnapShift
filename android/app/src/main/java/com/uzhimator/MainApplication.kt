@@ -1,4 +1,4 @@
-package com.snapshift
+package com.uzhimator
 
 import android.app.Application
 import com.facebook.react.PackageList
@@ -15,7 +15,7 @@ class MainApplication : Application(), ReactApplication {
       packageList =
         PackageList(this).packages.apply {
           add(RNImageConverterPackage())
-          add(SnapShiftAppearancePackage())
+          add(UzhimatorAppearancePackage())
         },
     )
   }

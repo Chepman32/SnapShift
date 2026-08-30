@@ -1,8 +1,8 @@
 <!-- Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V5 -->
 
-# Design — SnapShift
+# Design — Ужиматор
 
-A locked native design system for SnapShift. App screens share one visual and
+A locked native design system for Ужиматор. App screens share one visual and
 interaction language; new UI extends this system instead of inventing local
 colors, spacing, or motion.
 
@@ -21,7 +21,7 @@ colors, spacing, or motion.
 
 ## Color
 
-- Keep SnapShift indigo as the single brand accent.
+- Keep Ужиматор indigo as the single brand accent.
 - Use tinted semantic surfaces rather than pure black/white extremes.
 - Status colors appear in icons, rules, and small badges—not as full-card floods.
 - Light, dark, and system appearance modes must resolve every background, text,
@@ -66,4 +66,4 @@ colors, spacing, or motion.
 
 ## Hallmark stamp
 
-Hallmark · genre: modern-minimal · macrostructure: Workbench · theme: Cobalt-adjacent SnapShift indigo · designed-as-app
+Hallmark · genre: modern-minimal · macrostructure: Workbench · theme: Cobalt-adjacent Ужиматор indigo · designed-as-app

@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>SnapShift</string>
+	<string>Ужиматор</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -34,13 +34,13 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>SnapShift can access the camera for future capture workflows.</string>
+	<string>Ужиматор can access the camera for future capture workflows.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string/>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>SnapShift needs permission to save converted images to your photo library.</string>
+	<string>Ужиматор needs permission to save converted images to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>SnapShift needs photo library access so you can select images to convert.</string>
+	<string>Ужиматор needs photo library access so you can select images to convert.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

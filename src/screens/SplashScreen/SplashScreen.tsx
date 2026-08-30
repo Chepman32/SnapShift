@@ -172,7 +172,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
 
       <Animated.View style={[styles.wordmarkWrap, textStyle]}>
         <AppText variant="displayMedium" style={styles.wordmark}>
-          SnapShift
+          Ужиматор
         </AppText>
       </Animated.View>
     </Animated.View>

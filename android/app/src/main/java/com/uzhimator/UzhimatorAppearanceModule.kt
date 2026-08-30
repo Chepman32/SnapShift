@@ -1,4 +1,4 @@
-package com.snapshift
+package com.uzhimator
 
 import android.content.Context
 import android.content.res.Configuration
@@ -10,7 +10,7 @@ import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.uimanager.ViewManager
 
 internal object AppearancePreferenceStore {
-  private const val PREFERENCES = "snapshift_appearance"
+  private const val PREFERENCES = "uzhimator_appearance"
   private const val THEME_KEY = "theme"
 
   fun read(context: Context): String =
@@ -41,7 +41,7 @@ internal object AppearancePreferenceStore {
   }
 }
 
-class SnapShiftAppearanceModule(
+class UzhimatorAppearanceModule(
   private val appContext: ReactApplicationContext,
 ) : ReactContextBaseJavaModule(appContext) {
   override fun getName(): String = NAME
@@ -64,15 +64,15 @@ class SnapShiftAppearanceModule(
   }
 
   companion object {
-    const val NAME = "SnapShiftAppearance"
+    const val NAME = "UzhimatorAppearance"
   }
 }
 
-class SnapShiftAppearancePackage : ReactPackage {
+class UzhimatorAppearancePackage : ReactPackage {
   @Suppress("OVERRIDE_DEPRECATION")
   override fun createNativeModules(
     reactContext: ReactApplicationContext,
-  ): List<NativeModule> = listOf(SnapShiftAppearanceModule(reactContext))
+  ): List<NativeModule> = listOf(UzhimatorAppearanceModule(reactContext))
 
   @Suppress("OVERRIDE_DEPRECATION")
   override fun createViewManagers(

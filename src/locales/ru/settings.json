@@ -21,7 +21,7 @@
     "resetSettings": "Сбросить настройки",
     "deleteAllHistory": "Удалить всю историю"
   },
-  "exportHistoryTitle": "История сжатия SnapShift",
+  "exportHistoryTitle": "История сжатия Ужиматор",
   "descriptions": {
     "metadata": "Сохранять данные EXIF в обработанных фото",
     "autoSave": "Автоматически сохранять обработанные фото в медиатеку",
@@ -68,7 +68,7 @@
     "cache": "Кэш: {{size}}"
   },
   "about": {
-    "rate": "Оценить SnapShift",
+    "rate": "Оценить Ужиматор",
     "rateDescription": "Оставить отзыв в App Store",
     "privacy": "Политика конфиденциальности",
     "privacyDescription": "Как мы обращаемся с вашими данными",

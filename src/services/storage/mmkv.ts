@@ -1,7 +1,7 @@
 import { createMMKV } from 'react-native-mmkv';
 
 export const storage = createMMKV({
-  id: 'snapshift-storage',
+  id: 'uzhimator-storage',
 });
 
 export const storageKeys = {

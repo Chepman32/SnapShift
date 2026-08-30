@@ -1,4 +1,4 @@
-package com.snapshift
+package com.uzhimator
 
 import android.content.Context
 import android.content.Intent
@@ -53,7 +53,7 @@ class MainActivity : ReactActivity() {
    * Returns the name of the main component registered from JavaScript. This is used to schedule
    * rendering of the component.
    */
-  override fun getMainComponentName(): String = "SnapShift"
+  override fun getMainComponentName(): String = "Uzhimator"
 
   /**
    * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]

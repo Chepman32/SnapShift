@@ -29,7 +29,7 @@
     }
   },
   "share": {
-    "title": "SnapShift Reduced Images",
+    "title": "Ужиматор Reduced Images",
     "filesMessage_one": "Reduced {{count}} image. Choose \"Save to Files\" to export.",
     "filesMessage_few": "Reduced {{count}} images. Choose \"Save to Files\" to export.",
     "filesMessage_many": "Reduced {{count}} images. Choose \"Save to Files\" to export.",

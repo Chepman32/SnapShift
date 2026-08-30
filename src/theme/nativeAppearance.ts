@@ -1,17 +1,17 @@
 import { Appearance, NativeModules, Platform } from 'react-native';
 import type { AppSettings } from '../types/image';
 
-interface SnapShiftAppearanceModule {
+interface UzhimatorAppearanceModule {
   setColorScheme: (preference: AppSettings['theme']) => void;
 }
 
 const androidAppearance = NativeModules
-  .SnapShiftAppearance as SnapShiftAppearanceModule | undefined;
+  .UzhimatorAppearance as UzhimatorAppearanceModule | undefined;
 
 export const applyAppearancePreferenceForPlatform = (
   preference: AppSettings['theme'],
   platform: string,
-  nativeAppearance: SnapShiftAppearanceModule | undefined,
+  nativeAppearance: UzhimatorAppearanceModule | undefined,
   setStandardColorScheme: typeof Appearance.setColorScheme,
 ): void => {
   if (platform === 'android' && nativeAppearance) {

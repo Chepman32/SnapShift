@@ -1,13 +1,13 @@
 export const logger = {
   info: (message: string, context?: unknown) => {
     if (__DEV__) {
-      console.log(`[SnapShift] ${message}`, context ?? '');
+      console.log(`[Ужиматор] ${message}`, context ?? '');
     }
   },
   warn: (message: string, context?: unknown) => {
-    console.warn(`[SnapShift] ${message}`, context ?? '');
+    console.warn(`[Ужиматор] ${message}`, context ?? '');
   },
   error: (message: string, context?: unknown) => {
-    console.error(`[SnapShift] ${message}`, context ?? '');
+    console.error(`[Ужиматор] ${message}`, context ?? '');
   },
 };

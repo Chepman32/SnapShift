@@ -21,7 +21,7 @@
     "resetSettings": "Reset Settings",
     "deleteAllHistory": "Delete All History"
   },
-  "exportHistoryTitle": "SnapShift Reduction History",
+  "exportHistoryTitle": "Ужиматор Reduction History",
   "descriptions": {
     "metadata": "Keep EXIF data in reduced images",
     "autoSave": "Automatically save reduced images to photo library",
@@ -68,7 +68,7 @@
     "cache": "Cache {{size}}"
   },
   "about": {
-    "rate": "Rate SnapShift",
+    "rate": "Rate Ужиматор",
     "rateDescription": "Leave a review on the App Store",
     "privacy": "Privacy Policy",
     "privacyDescription": "How we handle your data",

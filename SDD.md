@@ -1,9 +1,9 @@
 # Software Design Document
-## SnapShift - Bulk Image Size Reducer for iOS
+## Ужиматор - Bulk Image Size Reducer for iOS
 
 ## 1. Product Overview
 ### 1.1 Product Vision
-SnapShift is a premium offline iOS image reduction application that shrinks image file sizes in bulk with exceptional speed and visual polish. The application prioritizes gesture-driven interaction, fluid animations, and an intuitive user experience that makes professional-grade compression feel effortless.
+Ужиматор is a premium offline iOS image reduction application that shrinks image file sizes in bulk with exceptional speed and visual polish. The application prioritizes gesture-driven interaction, fluid animations, and an intuitive user experience that makes professional-grade compression feel effortless.
 
 ### 1.2 Core Capabilities
 - Reduces image sizes in bulk using optimized output modes (JPEG/WEBP).
@@ -120,7 +120,7 @@ src/
   - Success
   - Partial success (failed list + retry)
   - Complete failure
-- Save location: `Documents/SnapShift/Reduced/YYYY-MM-DD`
+- Save location: `Documents/Ужиматор/Reduced/YYYY-MM-DD`
 
 ## 8. History Screen
 - Search + filter + grouped date sections
@@ -256,4 +256,4 @@ src/
 
 ---
 
-This `SDD.md` captures the complete SnapShift product direction and implementation requirements as specified.
+This `SDD.md` captures the complete Ужиматор product direction and implementation requirements as specified.

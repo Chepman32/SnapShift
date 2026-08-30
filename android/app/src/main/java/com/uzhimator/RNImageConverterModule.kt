@@ -1,4 +1,4 @@
-package com.snapshift
+package com.uzhimator
 
 import android.content.ContentResolver
 import android.graphics.Bitmap
@@ -341,7 +341,7 @@ class RNImageConverterModule(
 
   private fun createOutputFile(sourcePath: String, outputFormat: String): File {
     val date = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-    val directory = File(appContext.filesDir, "SnapShift/Converted/$date")
+    val directory = File(appContext.filesDir, "Uzhimator/Converted/$date")
     if (!directory.exists() && !directory.mkdirs()) {
       throw IOException("Unable to create conversion directory")
     }

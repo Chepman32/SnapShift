@@ -57,7 +57,7 @@
     "yesterday": "Yesterday"
   },
   "share": {
-    "title": "SnapShift Reduced Batch",
+    "title": "Ужиматор Reduced Batch",
     "message_one": "Reduced {{count}} image",
     "message_few": "Reduced {{count}} images",
     "message_many": "Reduced {{count}} images",
