@@ -26,10 +26,17 @@ import {
   parseImageFormatFromName,
 } from '../../utils/formats';
 import { id } from '../../utils/id';
-import type { ConvertedImage, HistoryItem, SelectedImage } from '../../types/image';
+import type {
+  ConvertedImage,
+  HistoryItem,
+  SelectedImage,
+} from '../../types/image';
 import { useConversionStore } from '../../store/useConversionStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
-import { conversionService, ConversionCancelledError } from '../../services/conversion/conversionService';
+import {
+  conversionService,
+  ConversionCancelledError,
+} from '../../services/conversion/conversionService';
 import { useHistoryStore } from '../../store/useHistoryStore';
 import { analytics } from '../../services/analytics/analyticsService';
 import { formatBytes } from '../../utils/formatters';
@@ -83,16 +90,20 @@ const toSelectedImage = (asset: Asset): SelectedImage | undefined => {
   };
 };
 
-const buildHistoryItem = (resultId: string, converted: ConvertedImage[], failedCount: number): HistoryItem => {
+const buildHistoryItem = (
+  resultId: string,
+  converted: ConvertedImage[],
+  failedCount: number,
+): HistoryItem => {
   const now = new Date().toISOString();
 
   const sourceFormat = converted[0]?.sourceUri.endsWith('.png')
     ? 'png'
     : converted[0]?.sourceUri.endsWith('.webp')
-      ? 'webp'
-      : converted[0]?.sourceUri.endsWith('.heic')
-        ? 'heic'
-        : 'jpeg';
+    ? 'webp'
+    : converted[0]?.sourceUri.endsWith('.heic')
+    ? 'heic'
+    : 'jpeg';
 
   const targetFormat = converted[0]?.format ?? 'jpeg';
 
@@ -103,9 +114,15 @@ const buildHistoryItem = (resultId: string, converted: ConvertedImage[], failedC
     totalImages: converted.length + failedCount,
     successCount: converted.length,
     failedCount,
-    totalSizeBefore: converted.reduce((sum, item) => sum + item.originalSize, 0),
+    totalSizeBefore: converted.reduce(
+      (sum, item) => sum + item.originalSize,
+      0,
+    ),
     totalSizeAfter: converted.reduce((sum, item) => sum + item.outputSize, 0),
-    durationMs: converted.reduce((sum, item) => sum + item.conversionDurationMs, 0),
+    durationMs: converted.reduce(
+      (sum, item) => sum + item.conversionDurationMs,
+      0,
+    ),
     createdAt: now,
     images: converted,
     failures: [],
@@ -113,12 +130,14 @@ const buildHistoryItem = (resultId: string, converted: ConvertedImage[], failedC
 };
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
-  const { t } = useTranslation(['home', 'errors']);
+  const { t } = useTranslation(['common', 'home', 'errors']);
   const insets = useSafeAreaInsets();
   const haptics = useHaptics();
   const scrollY = useSharedValue(0);
 
-  const selectedConversion = useConversionStore(state => state.selectedConversion);
+  const selectedConversion = useConversionStore(
+    state => state.selectedConversion,
+  );
   const selectedImages = useConversionStore(state => state.selectedImages);
   const isConverting = useConversionStore(state => state.isConverting);
   const progress = useConversionStore(state => state.progress);
@@ -134,7 +153,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
   const setCurrentImage = useConversionStore(state => state.setCurrentImage);
   const setResult = useConversionStore(state => state.setResult);
   const clearResult = useConversionStore(state => state.clearResult);
-  const toggleImageSelection = useConversionStore(state => state.toggleImageSelection);
+  const toggleImageSelection = useConversionStore(
+    state => state.toggleImageSelection,
+  );
   const setBatchMode = useConversionStore(state => state.setBatchMode);
   const selectAll = useConversionStore(state => state.selectAll);
   const deselectAll = useConversionStore(state => state.deselectAll);
@@ -144,7 +165,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
 
   const [detailImage, setDetailImage] = useState<SelectedImage | undefined>();
   const [showExportModal, setShowExportModal] = useState(false);
-  const [lastExportDestination, setLastExportDestination] = useState<ExportDestination>('gallery');
+  const [lastExportDestination, setLastExportDestination] =
+    useState<ExportDestination>('gallery');
   const [viewingConverted, setViewingConverted] = useState<SelectedImage[]>([]);
 
   const abortRef = useRef<AbortController | null>(null);
@@ -165,7 +187,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
     [currentImageId, selectedImages],
   );
 
-  const canReduce = batchMode ? selectedBatchCount > 0 : selectedImages.length > 0;
+  const canReduce = batchMode
+    ? selectedBatchCount > 0
+    : selectedImages.length > 0;
   const selectedModeMeta = useMemo(
     () => getConversionPresetMeta(selectedConversion.id),
     [selectedConversion.id],
@@ -191,7 +215,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
     };
   });
 
-  const onScroll = (event: { nativeEvent: { contentOffset: { y: number } } }) => {
+  const onScroll = (event: {
+    nativeEvent: { contentOffset: { y: number } };
+  }) => {
     scrollY.value = event.nativeEvent.contentOffset.y;
   };
 
@@ -207,7 +233,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
       return;
     }
 
-    const picked = response.assets.map(toSelectedImage).filter(Boolean) as SelectedImage[];
+    const picked = response.assets
+      .map(toSelectedImage)
+      .filter(Boolean) as SelectedImage[];
     if (picked.length === 0) {
       return;
     }
@@ -218,14 +246,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
   };
 
   const shareSelected = async () => {
-    const targets = batchMode ? selectedImages.filter(item => item.selected) : selectedImages;
+    const targets = batchMode
+      ? selectedImages.filter(item => item.selected)
+      : selectedImages;
 
     if (targets.length === 0) {
       return;
     }
 
     await Share.share({
-      title: 'SnapShift Reduced Batch',
+      title: t('home:share.title'),
       message: targets.map(item => item.fileName).join(', '),
       url: targets[0]?.uri,
     });
@@ -238,7 +268,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
   };
 
   const handleConvert = async (destination: ExportDestination = 'gallery') => {
-    const targets = batchMode ? selectedImages.filter(item => item.selected) : selectedImages;
+    const targets = batchMode
+      ? selectedImages.filter(item => item.selected)
+      : selectedImages;
     if (targets.length === 0) {
       return;
     }
@@ -247,12 +279,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
       setShowExportModal(false);
       await conversionService.validateSelection(targets);
       const required = conversionService.estimateRequiredStorage(targets);
-      const hasStorage = await conversionService.checkAvailableStorage(required);
+      const hasStorage = await conversionService.checkAvailableStorage(
+        required,
+      );
 
       if (!hasStorage) {
         Alert.alert(
           t('errors:insufficientStorage.title'),
-          t('errors:insufficientStorage.message', { required: formatBytes(required) }),
+          t('errors:insufficientStorage.message', {
+            required: formatBytes(required),
+          }),
         );
         haptics.trigger('warning');
         return;
@@ -304,8 +340,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
           if (firstUri) {
             try {
               await Share.share({
-                title: 'SnapShift Reduced Images',
-                message: `Reduced ${conversionResult.successful.length} images. Choose "Save to Files" to export.`,
+                title: t('home:share.title'),
+                message: t('home:share.filesMessage', {
+                  count: conversionResult.successful.length,
+                }),
                 url: firstUri,
               });
             } catch {
@@ -315,7 +353,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
         }
       }
 
-      haptics.trigger(conversionResult.failed.length > 0 ? 'warning' : 'success');
+      haptics.trigger(
+        conversionResult.failed.length > 0 ? 'warning' : 'success',
+      );
       analytics.track('reduction_completed', {
         mode: selectedConversion.id,
         successful: conversionResult.successful.length,
@@ -426,10 +466,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
         <View style={styles.modeHeader}>
           <AppText variant="bodyMedium">{t('home:presetTitle')}</AppText>
           <AppText variant="captionLarge" color={theme.colors.gray600}>
-            {selectedModeMeta.subtitle}
+            {t(selectedModeMeta.subtitleKey)}
           </AppText>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.formatContent}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.formatContent}
+        >
           {CONVERSIONS.map(conversion => (
             <FormatCard
               key={conversion.id}
@@ -466,7 +510,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
                   image={item as SelectedImage}
                   selectable={batchMode}
                   selected={(item as SelectedImage).selected}
-                  onToggleSelect={() => toggleImageSelection((item as SelectedImage).id)}
+                  onToggleSelect={() =>
+                    toggleImageSelection((item as SelectedImage).id)
+                  }
                   onPress={() => setDetailImage(item as SelectedImage)}
                   onLongPress={() => {
                     setBatchMode(true);
@@ -487,42 +533,74 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
         )}
       </View>
 
-      <View style={[styles.actionZone, { paddingBottom: insets.bottom + theme.spacing.sm }]}> 
+      <View
+        style={[
+          styles.actionZone,
+          { paddingBottom: insets.bottom + theme.spacing.sm },
+        ]}
+      >
         {batchMode ? (
           <View style={styles.batchActions}>
             <PressableScale
               onPress={promptExportDestination}
-              style={[styles.batchButton, !canReduce && styles.batchButtonDisabled]}
+              style={[
+                styles.batchButton,
+                !canReduce && styles.batchButtonDisabled,
+              ]}
               disabled={!canReduce}
             >
-              <Feather name="zap" size={20} color={canReduce ? theme.colors.primary : theme.colors.gray500} />
+              <Feather
+                name="zap"
+                size={20}
+                color={canReduce ? theme.colors.primary : theme.colors.gray500}
+              />
               <AppText
                 variant="captionLarge"
                 color={canReduce ? theme.colors.primary : theme.colors.gray500}
               >
-                Reduce ({selectedBatchCount})
+                {t('home:batch.reduce')} ({selectedBatchCount})
               </AppText>
             </PressableScale>
 
             <PressableScale
               onPress={shareSelected}
-              style={[styles.batchButton, !canReduce && styles.batchButtonDisabled]}
+              style={[
+                styles.batchButton,
+                !canReduce && styles.batchButtonDisabled,
+              ]}
               disabled={!canReduce}
             >
-              <Feather name="share-2" size={20} color={canReduce ? theme.colors.gray700 : theme.colors.gray500} />
-              <AppText variant="captionLarge" color={canReduce ? theme.colors.gray700 : theme.colors.gray500}>
-                Share
+              <Feather
+                name="share-2"
+                size={20}
+                color={canReduce ? theme.colors.gray700 : theme.colors.gray500}
+              />
+              <AppText
+                variant="captionLarge"
+                color={canReduce ? theme.colors.gray700 : theme.colors.gray500}
+              >
+                {t('home:batch.share')}
               </AppText>
             </PressableScale>
 
             <PressableScale
               onPress={deleteSelectedBatch}
-              style={[styles.batchButton, !canReduce && styles.batchButtonDisabled]}
+              style={[
+                styles.batchButton,
+                !canReduce && styles.batchButtonDisabled,
+              ]}
               disabled={!canReduce}
             >
-              <Feather name="trash-2" size={20} color={canReduce ? theme.colors.error : theme.colors.gray500} />
-              <AppText variant="captionLarge" color={canReduce ? theme.colors.error : theme.colors.gray500}>
-                Delete
+              <Feather
+                name="trash-2"
+                size={20}
+                color={canReduce ? theme.colors.error : theme.colors.gray500}
+              />
+              <AppText
+                variant="captionLarge"
+                color={canReduce ? theme.colors.error : theme.colors.gray500}
+              >
+                {t('home:batch.delete')}
               </AppText>
             </PressableScale>
           </View>
@@ -584,7 +662,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
           promptExportDestination();
         }}
       />
-
     </View>
   );
 };

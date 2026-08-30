@@ -1,4 +1,13 @@
-import { format, formatDistanceToNowStrict, isToday, isYesterday } from 'date-fns';
+import {
+  format,
+  formatDistanceToNowStrict,
+  isToday,
+  isYesterday,
+} from 'date-fns';
+import { enUS, ru } from 'date-fns/locale';
+
+const dateLocaleFor = (language = 'en') =>
+  language.startsWith('ru') ? ru : enUS;
 
 export const formatBytes = (bytes: number): string => {
   if (!Number.isFinite(bytes) || bytes <= 0) {
@@ -18,22 +27,32 @@ export const formatBytes = (bytes: number): string => {
   return `${size.toFixed(precision)} ${units[index]}`;
 };
 
-export const formatDateLabel = (dateValue: string): string => {
+export const formatDateLabel = (
+  dateValue: string,
+  language = 'en',
+  labels = { today: 'Today', yesterday: 'Yesterday' },
+): string => {
   const date = new Date(dateValue);
   if (isToday(date)) {
-    return 'Today';
+    return labels.today;
   }
 
   if (isYesterday(date)) {
-    return 'Yesterday';
+    return labels.yesterday;
   }
 
-  return format(date, 'MMM d, yyyy');
+  return format(date, 'PP', { locale: dateLocaleFor(language) });
 };
 
-export const formatRelativeTime = (dateValue: string): string => {
+export const formatRelativeTime = (
+  dateValue: string,
+  language = 'en',
+): string => {
   const date = new Date(dateValue);
-  return `${formatDistanceToNowStrict(date)} ago`;
+  return formatDistanceToNowStrict(date, {
+    addSuffix: true,
+    locale: dateLocaleFor(language),
+  });
 };
 
 export const clamp = (value: number, min: number, max: number): number => {

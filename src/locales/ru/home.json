@@ -1,0 +1,48 @@
+{
+  "title": "Сжатие фотографий",
+  "subtitle": "Выберите фото и уменьшите их размер за пару касаний",
+  "empty": {
+    "title": "Добавьте фото для сжатия",
+    "subtitle": "Выберите несколько снимков — обработаем всё за один раз",
+    "cta": "Выбрать фото"
+  },
+  "presetTitle": "Режим сжатия",
+  "reduceButton_one": "Сжать {{count}} фото",
+  "reduceButton_few": "Сжать {{count}} фото",
+  "reduceButton_many": "Сжать {{count}} фото",
+  "reduceButton_other": "Сжать {{count}} фото",
+  "reducing": "Сжимаем…",
+  "addMore": "Добавить ещё",
+  "presets": {
+    "compatible": {
+      "title": "Универсальный",
+      "subtitle": "Баланс размера и совместимости"
+    },
+    "compact": {
+      "title": "Максимальное сжатие",
+      "subtitle": "Самые компактные файлы для отправки"
+    },
+    "custom": {
+      "title": "Свой режим",
+      "subtitle": "Настройки выходного файла"
+    }
+  },
+  "share": {
+    "title": "Сжатые фото SnapShift",
+    "filesMessage_one": "Сжато {{count}} фото. В меню выберите «Сохранить в Файлы».",
+    "filesMessage_few": "Сжато {{count}} фото. В меню выберите «Сохранить в Файлы».",
+    "filesMessage_many": "Сжато {{count}} фото. В меню выберите «Сохранить в Файлы».",
+    "filesMessage_other": "Сжато {{count}} фото. В меню выберите «Сохранить в Файлы»."
+  },
+  "batch": {
+    "selected_one": "Выбрано: {{count}}",
+    "selected_few": "Выбрано: {{count}}",
+    "selected_many": "Выбрано: {{count}}",
+    "selected_other": "Выбрано: {{count}}",
+    "selectAll": "Выбрать всё",
+    "cancel": "Отмена",
+    "reduce": "Сжать",
+    "share": "Поделиться",
+    "delete": "Удалить"
+  }
+}

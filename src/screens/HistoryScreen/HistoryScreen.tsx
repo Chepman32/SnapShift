@@ -21,7 +21,11 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { PressableScale } from '../../components/common/PressableScale';
 import { SearchBar } from '../../components/common/SearchBar';
 import { HistoryFilterSheet } from '../../components/conversion/HistoryFilterSheet';
-import { formatBytes, formatDateLabel, formatRelativeTime } from '../../utils/formatters';
+import {
+  formatBytes,
+  formatDateLabel,
+  formatRelativeTime,
+} from '../../utils/formatters';
 import { FORMAT_LABELS } from '../../utils/formats';
 import { analytics } from '../../services/analytics/analyticsService';
 
@@ -37,10 +41,18 @@ interface CardProps {
   onDelete: (id: string) => void;
 }
 
-const HistoryCard: React.FC<CardProps> = ({ item, onView, onShare, onDelete }) => {
+const HistoryCard: React.FC<CardProps> = ({
+  item,
+  onView,
+  onShare,
+  onDelete,
+}) => {
+  const { t, i18n } = useTranslation(['history']);
   const savedBytes = Math.max(item.totalSizeBefore - item.totalSizeAfter, 0);
   const savedPercent =
-    item.totalSizeBefore > 0 ? Math.round((savedBytes / item.totalSizeBefore) * 100) : 0;
+    item.totalSizeBefore > 0
+      ? Math.round((savedBytes / item.totalSizeBefore) * 100)
+      : 0;
 
   const swipeLeft = () => (
     <View style={styles.swipeDelete}>
@@ -77,24 +89,34 @@ const HistoryCard: React.FC<CardProps> = ({ item, onView, onShare, onDelete }) =
               { backgroundColor: `${theme.formatColors[item.targetFormat]}26` },
             ]}
           >
-            <AppText variant="captionLarge" color={theme.formatColors[item.targetFormat]}>
-              To {FORMAT_LABELS[item.targetFormat]} • Saved {savedPercent}%
+            <AppText
+              variant="captionLarge"
+              color={theme.formatColors[item.targetFormat]}
+            >
+              {t('history:card.toFormatSaved', {
+                format: FORMAT_LABELS[item.targetFormat],
+                percent: savedPercent,
+              })}
             </AppText>
           </View>
           <AppText variant="captionSmall" color={theme.colors.gray600}>
-            {formatRelativeTime(item.createdAt)}
+            {formatRelativeTime(item.createdAt, i18n.language)}
           </AppText>
         </View>
 
         <View style={styles.metaRow}>
           <View style={styles.metaItem}>
             <Feather name="image" size={16} color={theme.colors.gray600} />
-            <AppText variant="bodySmall" color={theme.colors.gray700} style={styles.metaLabel}>
-              {item.totalImages} images
+            <AppText
+              variant="bodySmall"
+              color={theme.colors.gray700}
+              style={styles.metaLabel}
+            >
+              {t('history:card.images', { count: item.totalImages })}
             </AppText>
           </View>
           <AppText variant="bodySmall" color={theme.colors.gray600}>
-            Saved: {formatBytes(savedBytes)}
+            {t('history:card.savedBytes', { size: formatBytes(savedBytes) })}
           </AppText>
         </View>
 
@@ -127,24 +149,49 @@ const HistoryCard: React.FC<CardProps> = ({ item, onView, onShare, onDelete }) =
         </ScrollView>
 
         <View style={styles.cardActions}>
-          <PressableScale onPress={() => onView(item)} style={styles.cardActionButton}>
-            <Feather name="folder-open" size={18} color={theme.colors.primary} />
-            <AppText variant="captionLarge" color={theme.colors.primary} style={styles.actionLabel}>
-              View
+          <PressableScale
+            onPress={() => onView(item)}
+            style={styles.cardActionButton}
+          >
+            <Feather
+              name="folder-open"
+              size={18}
+              color={theme.colors.primary}
+            />
+            <AppText
+              variant="captionLarge"
+              color={theme.colors.primary}
+              style={styles.actionLabel}
+            >
+              {t('history:actions.view')}
             </AppText>
           </PressableScale>
 
-          <PressableScale onPress={() => onShare(item)} style={styles.cardActionButton}>
+          <PressableScale
+            onPress={() => onShare(item)}
+            style={styles.cardActionButton}
+          >
             <Feather name="share-2" size={18} color={theme.colors.gray700} />
-            <AppText variant="captionLarge" color={theme.colors.gray700} style={styles.actionLabel}>
-              Share
+            <AppText
+              variant="captionLarge"
+              color={theme.colors.gray700}
+              style={styles.actionLabel}
+            >
+              {t('history:actions.share')}
             </AppText>
           </PressableScale>
 
-          <PressableScale onPress={() => onDelete(item.id)} style={styles.cardActionButton}>
+          <PressableScale
+            onPress={() => onDelete(item.id)}
+            style={styles.cardActionButton}
+          >
             <Feather name="trash-2" size={18} color={theme.colors.error} />
-            <AppText variant="captionLarge" color={theme.colors.error} style={styles.actionLabel}>
-              Delete
+            <AppText
+              variant="captionLarge"
+              color={theme.colors.error}
+              style={styles.actionLabel}
+            >
+              {t('history:actions.delete')}
             </AppText>
           </PressableScale>
         </View>
@@ -153,8 +200,11 @@ const HistoryCard: React.FC<CardProps> = ({ item, onView, onShare, onDelete }) =
   );
 };
 
-export const HistoryScreen: React.FC<HistoryScreenProps> = ({ active, onGoHome }) => {
-  const { t } = useTranslation(['history']);
+export const HistoryScreen: React.FC<HistoryScreenProps> = ({
+  active,
+  onGoHome,
+}) => {
+  const { t, i18n } = useTranslation(['common', 'history']);
   const insets = useSafeAreaInsets();
 
   const history = useHistoryStore(state => state.history);
@@ -204,21 +254,25 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ active, onGoHome }
   const handleShare = async (item: HistoryItem) => {
     const first = item.images[0]?.outputUri;
     await Share.share({
-      title: 'SnapShift Reduced Batch',
-      message: `Reduced ${item.successCount} images`,
+      title: t('history:share.title'),
+      message: t('history:share.message', { count: item.successCount }),
       url: first,
     });
   };
 
   const handleDelete = (id: string) => {
-    Alert.alert('Delete reduction batch?', 'This action cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => deleteHistoryItem(id),
-      },
-    ]);
+    Alert.alert(
+      t('history:deleteConfirmation.title'),
+      t('history:deleteConfirmation.message'),
+      [
+        { text: t('common:buttons.cancel'), style: 'cancel' },
+        {
+          text: t('history:actions.delete'),
+          style: 'destructive',
+          onPress: () => deleteHistoryItem(id),
+        },
+      ],
+    );
   };
 
   const applyFilter = (next: HistoryFilter) => {
@@ -228,10 +282,15 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ active, onGoHome }
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: insets.top + theme.spacing.md }]}> 
+      <View
+        style={[styles.header, { paddingTop: insets.top + theme.spacing.md }]}
+      >
         <View style={styles.titleRow}>
           <AppText variant="displayMedium">{t('history:title')}</AppText>
-          <PressableScale onPress={() => setShowFilters(true)} style={styles.filterButton}>
+          <PressableScale
+            onPress={() => setShowFilters(true)}
+            style={styles.filterButton}
+          >
             <Feather name="filter" size={20} color={theme.colors.gray700} />
           </PressableScale>
         </View>
@@ -265,9 +324,9 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ active, onGoHome }
         {emptyMode === 'filtered' ? (
           <EmptyState
             icon="filter"
-            title="No Matching Batches"
-            subtitle="Try different filter settings"
-            ctaLabel="Clear Filters"
+            title={t('history:noMatching.title')}
+            subtitle={t('history:noMatching.subtitle')}
+            ctaLabel={t('history:noMatching.cta')}
             onPressCta={clearFilter}
           />
         ) : null}
@@ -293,26 +352,48 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({ active, onGoHome }
             }}
             renderItem={({ item, index }) => {
               const previous = visibleItems[index - 1];
-              const showDateHeader = !previous || previous.createdAt.slice(0, 10) !== item.createdAt.slice(0, 10);
+              const showDateHeader =
+                !previous ||
+                previous.createdAt.slice(0, 10) !== item.createdAt.slice(0, 10);
 
               return (
                 <View>
                   {showDateHeader ? (
-                    <AppText variant="captionLarge" color={theme.colors.gray600} style={styles.dateHeader}>
-                      {formatDateLabel(item.createdAt).toUpperCase()}
+                    <AppText
+                      variant="captionLarge"
+                      color={theme.colors.gray600}
+                      style={styles.dateHeader}
+                    >
+                      {formatDateLabel(item.createdAt, i18n.language, {
+                        today: t('history:date.today'),
+                        yesterday: t('history:date.yesterday'),
+                      }).toUpperCase()}
                     </AppText>
                   ) : null}
 
-                  <HistoryCard item={item} onView={() => {}} onShare={handleShare} onDelete={handleDelete} />
+                  <HistoryCard
+                    item={item}
+                    onView={() => {}}
+                    onShare={handleShare}
+                    onDelete={handleDelete}
+                  />
                 </View>
               );
             }}
             ListFooterComponent={
               visibleItems.length < filtered.length ? (
                 <View style={styles.footerLoading}>
-                  <Feather name="refresh-cw" size={20} color={theme.colors.primary} />
-                  <AppText variant="captionLarge" color={theme.colors.gray600} style={styles.footerLabel}>
-                    Loading more...
+                  <Feather
+                    name="refresh-cw"
+                    size={20}
+                    color={theme.colors.primary}
+                  />
+                  <AppText
+                    variant="captionLarge"
+                    color={theme.colors.gray600}
+                    style={styles.footerLabel}
+                  >
+                    {t('history:card.loadingMore')}
                   </AppText>
                 </View>
               ) : null

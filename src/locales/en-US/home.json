@@ -7,12 +7,42 @@
     "cta": "Choose Images"
   },
   "presetTitle": "Reduction Mode",
-  "reduceButton": "Reduce {{count}} Images",
+  "reduceButton_one": "Reduce {{count}} Image",
+  "reduceButton_few": "Reduce {{count}} Images",
+  "reduceButton_many": "Reduce {{count}} Images",
+  "reduceButton_other": "Reduce {{count}} Images",
   "reducing": "Reducing...",
   "addMore": "Add More",
+  "presets": {
+    "compatible": {
+      "title": "Universal",
+      "subtitle": "Balanced size + compatibility"
+    },
+    "compact": {
+      "title": "Max Reduction",
+      "subtitle": "Smallest files for bulk sharing"
+    },
+    "custom": {
+      "title": "Custom",
+      "subtitle": "Output optimization"
+    }
+  },
+  "share": {
+    "title": "SnapShift Reduced Images",
+    "filesMessage_one": "Reduced {{count}} image. Choose \"Save to Files\" to export.",
+    "filesMessage_few": "Reduced {{count}} images. Choose \"Save to Files\" to export.",
+    "filesMessage_many": "Reduced {{count}} images. Choose \"Save to Files\" to export.",
+    "filesMessage_other": "Reduced {{count}} images. Choose \"Save to Files\" to export."
+  },
   "batch": {
-    "selected": "{{count}} Selected",
+    "selected_one": "{{count}} Selected",
+    "selected_few": "{{count}} Selected",
+    "selected_many": "{{count}} Selected",
+    "selected_other": "{{count}} Selected",
     "selectAll": "All",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "reduce": "Reduce",
+    "share": "Share",
+    "delete": "Delete"
   }
 }

@@ -10,6 +10,11 @@
     "title": "No Results Found",
     "subtitle": "Try adjusting your search"
   },
+  "noMatching": {
+    "title": "No Matching Batches",
+    "subtitle": "Try different filter settings",
+    "cta": "Clear Filters"
+  },
   "actions": {
     "view": "View",
     "share": "Share",
@@ -17,7 +22,41 @@
   },
   "filters": {
     "title": "Filter History",
+    "close": "Close",
+    "dateRange": "Date Range",
+    "outputFormat": "Output Format",
+    "finalBatchSize": "Final Batch Size (MB)",
+    "allTime": "All Time",
+    "today": "Today",
+    "thisWeek": "This Week",
+    "thisMonth": "This Month",
+    "min": "Min: {{size}} MB",
+    "max": "Max: {{size}} MB",
     "apply": "Apply Filters",
     "clear": "Clear All Filters"
+  },
+  "card": {
+    "toFormatSaved": "To {{format}} • Saved {{percent}}%",
+    "images_one": "{{count}} image",
+    "images_few": "{{count}} images",
+    "images_many": "{{count}} images",
+    "images_other": "{{count}} images",
+    "savedBytes": "Saved: {{size}}",
+    "loadingMore": "Loading more..."
+  },
+  "date": {
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+  "share": {
+    "title": "SnapShift Reduced Batch",
+    "message_one": "Reduced {{count}} image",
+    "message_few": "Reduced {{count}} images",
+    "message_many": "Reduced {{count}} images",
+    "message_other": "Reduced {{count}} images"
+  },
+  "deleteConfirmation": {
+    "title": "Delete reduction batch?",
+    "message": "This action cannot be undone."
   }
 }

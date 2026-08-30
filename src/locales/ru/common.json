@@ -1,0 +1,66 @@
+{
+  "appName": "SnapShift",
+  "buttons": {
+    "cancel": "Отмена",
+    "close": "Закрыть",
+    "done": "Готово",
+    "save": "Сохранить",
+    "skip": "Пропустить",
+    "clear": "Очистить",
+    "apply": "Применить",
+    "delete": "Удалить",
+    "share": "Поделиться",
+    "view": "Открыть",
+    "retry": "Повторить"
+  },
+  "tabs": {
+    "home": "Сжать",
+    "history": "Пакеты",
+    "settings": "Настройки"
+  },
+  "exportDestination": {
+    "title": "Куда сохранить фото",
+    "subtitle": "Выберите, куда отправить фото после сжатия.",
+    "gallery": "Сохранить в Фото",
+    "files": "Экспортировать в Файлы"
+  },
+  "progress": {
+    "imagesPerSecond": "{{value}} фото/с",
+    "imagesPerSecond_one": "{{count}} фото/с",
+    "imagesPerSecond_few": "{{count}} фото/с",
+    "imagesPerSecond_many": "{{count}} фото/с",
+    "imagesPerSecond_other": "{{count}} фото/с",
+    "current": "Сжимаем фото {{current}} из {{total}}",
+    "preparing": "Готовим фото к сжатию…",
+    "complete": "Готово на {{percentage}}%",
+    "cancel": {
+      "title": "Отменить сжатие?",
+      "message": "Обработано {{completed}} из {{total}} фото. Прогресс будет потерян.",
+      "emptyMessage": "Остановить сжатие?",
+      "keep": "Продолжить",
+      "stop": "Остановить",
+      "cancelling": "Отменяем…",
+      "action": "Отменить сжатие"
+    }
+  },
+  "result": {
+    "success": {
+      "title": "Сжатие завершено",
+      "subtitle": "Сэкономлено {{saved}} ({{percent}}%) на {{count}} фото"
+    },
+    "partial": {
+      "title": "Сжато {{successful}} из {{total}} фото",
+      "subtitle": "Не удалось обработать: {{failed}}. Уже сэкономлено {{saved}}"
+    },
+    "failure": {
+      "title": "Не удалось сжать фото",
+      "unknown": "Не удалось обработать ни один файл. Попробуйте ещё раз."
+    },
+    "viewImages": "Открыть сжатые фото",
+    "retryFailed": "Повторить неудачные",
+    "reduceMore": "Сжать ещё фото"
+  },
+  "image": {
+    "reduceAgain": "Сжать ещё раз"
+  }
+}

@@ -7,7 +7,10 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import BottomSheet, { BottomSheetBackdrop, BottomSheetView } from '@gorhom/bottom-sheet';
+import BottomSheet, {
+  BottomSheetBackdrop,
+  BottomSheetView,
+} from '@gorhom/bottom-sheet';
 import Feather from 'react-native-vector-icons/Feather';
 import RNFS from 'react-native-fs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,7 +24,6 @@ import { PressableScale } from '../../components/common/PressableScale';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { useHistoryStore } from '../../store/useHistoryStore';
 import { fileSystemService } from '../../services/file-system/fileSystemService';
-import { QUALITY_LABELS } from '../../utils/quality';
 import type { AppSettings } from '../../types/image';
 import { formatBytes } from '../../utils/formatters';
 import { analytics } from '../../services/analytics/analyticsService';
@@ -30,10 +32,15 @@ interface SettingsScreenProps {
   active: boolean;
 }
 
-type SettingsSheetMode = 'quality' | 'naming' | 'appearance' | null;
+type SettingsSheetMode =
+  | 'quality'
+  | 'naming'
+  | 'appearance'
+  | 'language'
+  | null;
 
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
-  const { t } = useTranslation(['settings']);
+  const { t } = useTranslation(['common', 'settings']);
   const insets = useSafeAreaInsets();
   const [storage, setStorage] = useState({
     originalsSize: 0,
@@ -81,22 +88,29 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
   };
 
   const clearCache = async () => {
-    Alert.alert('Clear Cache?', `This will free up ${formatBytes(storage.cacheSize)}.`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Clear',
-        style: 'destructive',
-        onPress: async () => {
-          await fileSystemService.clearThumbnailCache();
-          const usage = await fileSystemService.getStorageUsage();
-          setStorage(usage);
+    Alert.alert(
+      t('settings:alerts.clearCache.title'),
+      t('settings:alerts.clearCache.message', {
+        size: formatBytes(storage.cacheSize),
+      }),
+      [
+        { text: t('common:buttons.cancel'), style: 'cancel' },
+        {
+          text: t('common:buttons.clear'),
+          style: 'destructive',
+          onPress: async () => {
+            await fileSystemService.clearThumbnailCache();
+            const usage = await fileSystemService.getStorageUsage();
+            setStorage(usage);
+          },
         },
-      },
-    ]);
+      ],
+    );
   };
 
   const exportHistory = async () => {
-    const header = 'id,sourceFormat,targetFormat,totalImages,successCount,failedCount,totalSizeBefore,totalSizeAfter,createdAt\n';
+    const header =
+      'id,sourceFormat,targetFormat,totalImages,successCount,failedCount,totalSizeBefore,totalSizeAfter,createdAt\n';
     const rows = history
       .map(
         item =>
@@ -105,23 +119,25 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
       .join('\n');
 
     const csv = `${header}${rows}`;
-    const path = `${RNFS.TemporaryDirectoryPath}/snapshift-history-${Date.now()}.csv`;
+    const path = `${
+      RNFS.TemporaryDirectoryPath
+    }/snapshift-history-${Date.now()}.csv`;
     await RNFS.writeFile(path, csv, 'utf8');
 
     await Share.share({
-      title: 'SnapShift Reduction History',
+      title: t('settings:exportHistoryTitle'),
       url: `file://${path}`,
     });
   };
 
   const deleteAllHistory = () => {
     Alert.alert(
-      'Delete All History?',
-      'This action cannot be undone. All reduction records will be permanently deleted.',
+      t('settings:alerts.deleteHistory.title'),
+      t('settings:alerts.deleteHistory.message'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common:buttons.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common:buttons.delete'),
           style: 'destructive',
           onPress: () => clearHistory(),
         },
@@ -130,10 +146,17 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
   };
 
   const renderQualitySheet = () => {
-    const options: AppSettings['quality'][] = ['low', 'medium', 'high', 'maximum'];
+    const options: AppSettings['quality'][] = [
+      'low',
+      'medium',
+      'high',
+      'maximum',
+    ];
     return (
       <BottomSheetView style={styles.sheetContent}>
-        <AppText variant="headlineMedium">Reduction Quality</AppText>
+        <AppText variant="headlineMedium">
+          {t('settings:quality.title')}
+        </AppText>
         <View style={styles.sheetOptions}>
           {options.map(option => {
             const selected = settings.quality === option;
@@ -146,16 +169,21 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
                 }}
                 style={[
                   styles.optionRow,
-                  selected && { backgroundColor: theme.colors.primarySubtle, borderColor: theme.colors.primary },
+                  selected && {
+                    backgroundColor: theme.colors.primarySubtle,
+                    borderColor: theme.colors.primary,
+                  },
                 ]}
               >
-                <AppText variant="bodyMedium">{QUALITY_LABELS[option]}</AppText>
+                <AppText variant="bodyMedium">
+                  {t(`settings:quality.${option}`)}
+                </AppText>
                 <AppText variant="captionLarge" color={theme.colors.gray600}>
                   {option === 'low'
-                    ? 'Smallest files'
+                    ? t('settings:quality.lowDescription')
                     : option === 'maximum'
-                      ? 'Best visual quality'
-                      : 'Balanced quality'}
+                    ? t('settings:quality.maximumDescription')
+                    : t('settings:quality.standardDescription')}
                 </AppText>
               </PressableScale>
             );
@@ -174,15 +202,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
     ];
 
     const labels: Record<AppSettings['fileNamingPattern'], string> = {
-      'keep-original': 'Keep Original Name',
-      suffix: 'Add Suffix (_reduced)',
-      timestamp: 'Add Timestamp',
-      custom: 'Custom Pattern',
+      'keep-original': t('settings:naming.keepOriginal'),
+      suffix: t('settings:naming.suffix'),
+      timestamp: t('settings:naming.timestamp'),
+      custom: t('settings:naming.custom'),
     };
 
     return (
       <BottomSheetView style={styles.sheetContent}>
-        <AppText variant="headlineMedium">File Naming</AppText>
+        <AppText variant="headlineMedium">{t('settings:naming.title')}</AppText>
         <View style={styles.sheetOptions}>
           {options.map(option => {
             const selected = settings.fileNamingPattern === option;
@@ -195,7 +223,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
                 }}
                 style={[
                   styles.optionRow,
-                  selected && { backgroundColor: theme.colors.primarySubtle, borderColor: theme.colors.primary },
+                  selected && {
+                    backgroundColor: theme.colors.primarySubtle,
+                    borderColor: theme.colors.primary,
+                  },
                 ]}
               >
                 <AppText variant="bodyMedium">{labels[option]}</AppText>
@@ -203,10 +234,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
                   {option === 'custom'
                     ? settings.customPattern
                     : option === 'suffix'
-                      ? 'photo_reduced.jpg'
-                      : option === 'timestamp'
-                        ? 'photo_1700000000.jpg'
-                        : 'photo.jpg'}
+                    ? 'photo_reduced.jpg'
+                    : option === 'timestamp'
+                    ? 'photo_1700000000.jpg'
+                    : 'photo.jpg'}
                 </AppText>
               </PressableScale>
             );
@@ -221,7 +252,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
 
     return (
       <BottomSheetView style={styles.sheetContent}>
-        <AppText variant="headlineMedium">Appearance</AppText>
+        <AppText variant="headlineMedium">
+          {t('settings:appearance.title')}
+        </AppText>
         <View style={styles.sheetOptions}>
           {options.map(option => {
             const selected = settings.theme === option;
@@ -234,14 +267,55 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
                 }}
                 style={[
                   styles.optionRow,
-                  selected && { backgroundColor: theme.colors.primarySubtle, borderColor: theme.colors.primary },
+                  selected && {
+                    backgroundColor: theme.colors.primarySubtle,
+                    borderColor: theme.colors.primary,
+                  },
                 ]}
               >
                 <AppText variant="bodyMedium">
-                  {option === 'system'
-                    ? 'Automatic'
-                    : option[0].toUpperCase() + option.slice(1)}
+                  {t(`settings:appearance.${option}`)}
                 </AppText>
+              </PressableScale>
+            );
+          })}
+        </View>
+      </BottomSheetView>
+    );
+  };
+
+  const renderLanguageSheet = () => {
+    const options: AppSettings['language'][] = ['system', 'en', 'ru'];
+    const labels: Record<AppSettings['language'], string> = {
+      system: t('settings:language.system'),
+      en: t('settings:language.english'),
+      ru: t('settings:language.russian'),
+    };
+
+    return (
+      <BottomSheetView style={styles.sheetContent}>
+        <AppText variant="headlineMedium">
+          {t('settings:language.title')}
+        </AppText>
+        <View style={styles.sheetOptions}>
+          {options.map(option => {
+            const selected = settings.language === option;
+            return (
+              <PressableScale
+                key={option}
+                onPress={() => {
+                  updateSettings({ language: option });
+                  closeSheet();
+                }}
+                style={[
+                  styles.optionRow,
+                  selected && {
+                    backgroundColor: theme.colors.primarySubtle,
+                    borderColor: theme.colors.primary,
+                  },
+                ]}
+              >
+                <AppText variant="bodyMedium">{labels[option]}</AppText>
               </PressableScale>
             );
           })}
@@ -258,6 +332,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
         return renderNamingSheet();
       case 'appearance':
         return renderAppearanceSheet();
+      case 'language':
+        return renderLanguageSheet();
       case null:
       default:
         return null;
@@ -266,7 +342,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: insets.top + theme.spacing.md }]}> 
+      <View
+        style={[styles.header, { paddingTop: insets.top + theme.spacing.md }]}
+      >
         <AppText variant="displayMedium">{t('settings:title')}</AppText>
       </View>
 
@@ -283,14 +361,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
           <SettingRow
             icon="sliders"
             title={t('settings:rows.quality')}
-            subtitle={QUALITY_LABELS[settings.quality]}
+            subtitle={t(`settings:quality.${settings.quality}`)}
             onPress={() => openSheet('quality')}
           />
 
           <SettingRow
             icon="info"
             title={t('settings:rows.metadata')}
-            subtitle="Keep EXIF data in reduced images"
+            subtitle={t('settings:descriptions.metadata')}
             toggleValue={settings.preserveMetadata}
             onToggle={value => updateSettings({ preserveMetadata: value })}
           />
@@ -299,7 +377,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
             icon="image"
             iconColor={theme.formatColors.png}
             title={t('settings:rows.autoSave')}
-            subtitle="Automatically save reduced images to photo library"
+            subtitle={t('settings:descriptions.autoSave')}
             toggleValue={settings.autoSaveToPhotos}
             onToggle={value => updateSettings({ autoSaveToPhotos: value })}
           />
@@ -308,7 +386,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
             icon="file-text"
             iconColor={theme.formatColors.webp}
             title={t('settings:rows.naming')}
-            subtitle={settings.fileNamingPattern}
+            subtitle={
+              settings.fileNamingPattern === 'keep-original'
+                ? t('settings:naming.keepOriginal')
+                : settings.fileNamingPattern === 'suffix'
+                ? t('settings:naming.suffix')
+                : settings.fileNamingPattern === 'timestamp'
+                ? t('settings:naming.timestamp')
+                : t('settings:naming.custom')
+            }
             onPress={() => openSheet('naming')}
             isLast
           />
@@ -318,11 +404,17 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
         <View style={styles.card}>
           <View style={styles.storageCard}>
             <Feather name="hard-drive" size={48} color={theme.colors.primary} />
-            <AppText variant="bodySmall" color={theme.colors.gray600} style={styles.storageLabel}>
-              App Storage
+            <AppText
+              variant="bodySmall"
+              color={theme.colors.gray600}
+              style={styles.storageLabel}
+            >
+              {t('settings:storage.label')}
             </AppText>
             <AppText variant="headlineLarge" style={styles.storageValue}>
-              {formatBytes(storage.totalSize)} used
+              {t('settings:storage.used', {
+                size: formatBytes(storage.totalSize),
+              })}
             </AppText>
             <View style={styles.storageBar}>
               <View
@@ -332,7 +424,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
                     width:
                       storage.totalSize === 0
                         ? '0%'
-                        : `${(storage.originalsSize / storage.totalSize) * 100}%`,
+                        : `${
+                            (storage.originalsSize / storage.totalSize) * 100
+                          }%`,
                     backgroundColor: theme.colors.primary,
                   },
                 ]}
@@ -344,7 +438,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
                     width:
                       storage.totalSize === 0
                         ? '0%'
-                        : `${(storage.convertedSize / storage.totalSize) * 100}%`,
+                        : `${
+                            (storage.convertedSize / storage.totalSize) * 100
+                          }%`,
                     backgroundColor: theme.formatColors.png,
                   },
                 ]}
@@ -364,9 +460,21 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
             </View>
 
             <View style={styles.legendRow}>
-              <AppText variant="captionSmall">Originals {formatBytes(storage.originalsSize)}</AppText>
-              <AppText variant="captionSmall">Reduced {formatBytes(storage.convertedSize)}</AppText>
-              <AppText variant="captionSmall">Cache {formatBytes(storage.cacheSize)}</AppText>
+              <AppText variant="captionSmall">
+                {t('settings:storage.originals', {
+                  size: formatBytes(storage.originalsSize),
+                })}
+              </AppText>
+              <AppText variant="captionSmall">
+                {t('settings:storage.reduced', {
+                  size: formatBytes(storage.convertedSize),
+                })}
+              </AppText>
+              <AppText variant="captionSmall">
+                {t('settings:storage.cache', {
+                  size: formatBytes(storage.cacheSize),
+                })}
+              </AppText>
             </View>
 
             <PrimaryButton
@@ -385,7 +493,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
             icon="smartphone"
             iconColor={theme.formatColors.heic}
             title={t('settings:rows.haptics')}
-            subtitle="Vibration for interactions"
+            subtitle={t('settings:descriptions.haptics')}
             toggleValue={settings.hapticsEnabled}
             onToggle={value => updateSettings({ hapticsEnabled: value })}
           />
@@ -394,7 +502,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
             icon="volume-2"
             iconColor={theme.formatColors.heic}
             title={t('settings:rows.sounds')}
-            subtitle="Audio feedback for actions"
+            subtitle={t('settings:descriptions.sounds')}
             toggleValue={settings.soundEnabled}
             onToggle={value => updateSettings({ soundEnabled: value })}
           />
@@ -403,8 +511,22 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
             icon="moon"
             iconColor={theme.colors.primary}
             title={t('settings:rows.appearance')}
-            subtitle={settings.theme}
+            subtitle={t(`settings:appearance.${settings.theme}`)}
             onPress={() => openSheet('appearance')}
+          />
+
+          <SettingRow
+            icon="globe"
+            iconColor={theme.colors.primary}
+            title={t('settings:rows.language')}
+            subtitle={
+              settings.language === 'system'
+                ? t('settings:language.system')
+                : settings.language === 'ru'
+                ? t('settings:language.russian')
+                : t('settings:language.english')
+            }
+            onPress={() => openSheet('language')}
             isLast
           />
         </View>
@@ -414,30 +536,30 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
           <SettingRow
             icon="star"
             iconColor={theme.colors.warning}
-            title="Rate SnapShift"
-            subtitle="Leave a review on the App Store"
+            title={t('settings:about.rate')}
+            subtitle={t('settings:about.rateDescription')}
             onPress={() => Linking.openURL('https://apps.apple.com')}
           />
 
           <SettingRow
             icon="shield"
             iconColor={theme.colors.success}
-            title="Privacy Policy"
-            subtitle="How we handle your data"
+            title={t('settings:about.privacy')}
+            subtitle={t('settings:about.privacyDescription')}
             onPress={() => Linking.openURL('https://example.com/privacy')}
           />
 
           <SettingRow
             icon="file-text"
             iconColor={theme.colors.info}
-            title="Terms of Service"
+            title={t('settings:about.terms')}
             onPress={() => Linking.openURL('https://example.com/terms')}
           />
 
           <SettingRow
             icon="code"
             iconColor={theme.colors.gray700}
-            title="Open Source Licenses"
+            title={t('settings:about.licenses')}
             onPress={() => Linking.openURL('https://github.com')}
             isLast
           />
@@ -449,16 +571,20 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
             icon="rotate-ccw"
             iconColor={theme.colors.warning}
             title={t('settings:rows.resetSettings')}
-            subtitle="Restore default settings"
+            subtitle={t('settings:descriptions.resetSettings')}
             onPress={() => {
-              Alert.alert('Reset All Settings?', 'Your reduced images will not be affected.', [
-                { text: 'Cancel', style: 'cancel' },
-                {
-                  text: 'Reset',
-                  style: 'destructive',
-                  onPress: () => resetSettings(),
-                },
-              ]);
+              Alert.alert(
+                t('settings:alerts.reset.title'),
+                t('settings:alerts.reset.message'),
+                [
+                  { text: t('common:buttons.cancel'), style: 'cancel' },
+                  {
+                    text: t('settings:rows.resetSettings'),
+                    style: 'destructive',
+                    onPress: () => resetSettings(),
+                  },
+                ],
+              );
             }}
           />
 
@@ -466,7 +592,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
             icon="download"
             iconColor={theme.formatColors.webp}
             title={t('settings:rows.exportHistory')}
-            subtitle="Save reduction history as CSV"
+            subtitle={t('settings:descriptions.exportHistory')}
             onPress={exportHistory}
           />
 
@@ -474,7 +600,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
             icon="trash-2"
             iconColor={theme.colors.error}
             title={t('settings:rows.deleteAllHistory')}
-            subtitle="Permanently remove all reduction records"
+            subtitle={t('settings:descriptions.deleteAllHistory')}
             onPress={deleteAllHistory}
             isLast
           />
@@ -487,7 +613,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
         snapPoints={snapPoints}
         enablePanDownToClose
         onClose={() => setSheetMode(null)}
-        backdropComponent={props => <BottomSheetBackdrop {...props} opacity={0.35} />}
+        backdropComponent={props => (
+          <BottomSheetBackdrop {...props} opacity={0.35} />
+        )}
         backgroundStyle={styles.sheetBackground}
         handleIndicatorStyle={styles.sheetHandle}
       >

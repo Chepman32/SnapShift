@@ -1,13 +1,15 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Dimensions, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  Easing,
+  Extrapolation,
+  interpolate,
+  ReduceMotion,
   runOnJS,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
-  withTiming,
 } from 'react-native-reanimated';
 import Feather from 'react-native-vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,33 +19,144 @@ import { PressableScale } from '../components/common/PressableScale';
 import { HomeScreen } from '../screens/HomeScreen/HomeScreen';
 import { HistoryScreen } from '../screens/HistoryScreen/HistoryScreen';
 import { SettingsScreen } from '../screens/SettingsScreen/SettingsScreen';
+import { useTranslation } from 'react-i18next';
+import { getSpringConfig, resolveTabTarget } from '../motion/motion';
 
 const { width: screenWidth } = Dimensions.get('window');
 
 type TabId = 'home' | 'history' | 'settings';
 
-const tabs: { id: TabId; label: string; icon: string }[] = [
-  { id: 'home', label: 'Reduce', icon: 'zap' },
-  { id: 'history', label: 'Batches', icon: 'clock' },
-  { id: 'settings', label: 'Settings', icon: 'settings' },
+const tabs: { id: TabId; labelKey: string; icon: string }[] = [
+  { id: 'home', labelKey: 'common:tabs.home', icon: 'zap' },
+  { id: 'history', labelKey: 'common:tabs.history', icon: 'clock' },
+  { id: 'settings', labelKey: 'common:tabs.settings', icon: 'settings' },
 ];
 
+interface TabSceneProps {
+  index: number;
+  pagePosition: SharedValue<number>;
+  children: React.ReactNode;
+}
+
+const TabScene: React.FC<TabSceneProps> = ({
+  index,
+  pagePosition,
+  children,
+}) => {
+  const animatedStyle = useAnimatedStyle(() => {
+    const distance = Math.abs(pagePosition.value - index);
+    const parallax = pagePosition.value - index;
+
+    return {
+      opacity: interpolate(
+        distance,
+        [0, 0.8, 1.2],
+        [1, 0.94, 0.82],
+        Extrapolation.CLAMP,
+      ),
+      transform: [
+        {
+          scale: interpolate(distance, [0, 1], [1, 0.965], Extrapolation.CLAMP),
+        },
+        {
+          translateX: interpolate(
+            parallax,
+            [-1, 0, 1],
+            [-18, 0, 18],
+            Extrapolation.CLAMP,
+          ),
+        },
+      ],
+    };
+  });
+
+  return (
+    <Animated.View style={[styles.screen, animatedStyle]}>
+      {children}
+    </Animated.View>
+  );
+};
+
+interface TabButtonProps {
+  icon: string;
+  index: number;
+  label: string;
+  selected: boolean;
+  onPress: (index: number) => void;
+}
+
+const TabButton: React.FC<TabButtonProps> = ({
+  icon,
+  index,
+  label,
+  selected,
+  onPress,
+}) => {
+  const selection = useSharedValue(selected ? 1 : 0);
+
+  useEffect(() => {
+    selection.value = withSpring(selected ? 1 : 0, {
+      ...getSpringConfig('interaction', selected ? 2.4 : -1.4),
+      reduceMotion: ReduceMotion.System,
+    });
+  }, [selected, selection]);
+
+  const contentStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(selection.value, [0, 1], [0.72, 1]),
+    transform: [
+      { scale: interpolate(selection.value, [0, 1], [0.9, 1.06]) },
+      { translateY: interpolate(selection.value, [0, 1], [1, -1.5]) },
+    ],
+  }));
+
+  return (
+    <PressableScale
+      accessibilityLabel={label}
+      accessibilityRole="tab"
+      accessibilityState={{ selected }}
+      containerStyle={styles.tabItem}
+      onPress={() => onPress(index)}
+      pressedScale={0.91}
+      style={styles.tabButton}
+    >
+      <Animated.View style={[styles.tabContent, contentStyle]}>
+        <Feather
+          name={icon}
+          size={20}
+          color={selected ? theme.colors.primary : theme.colors.gray600}
+        />
+        <AppText
+          variant="captionSmall"
+          color={selected ? theme.colors.primary : theme.colors.gray600}
+        >
+          {label}
+        </AppText>
+      </Animated.View>
+    </PressableScale>
+  );
+};
+
 export const RootNavigation: React.FC = () => {
+  const { t } = useTranslation(['common']);
   const insets = useSafeAreaInsets();
-  const tabBarBottomInset = insets.bottom > 0 ? insets.bottom : theme.spacing.sm;
+  const tabBarBottomInset =
+    insets.bottom > 0 ? insets.bottom : theme.spacing.sm;
   const tabBarHeight = 56 + tabBarBottomInset;
   const [activeIndex, setActiveIndex] = useState(0);
-  const tabProgress = useSharedValue(0);
-  const dragX = useSharedValue(0);
+  const pagePosition = useSharedValue(0);
+  const gestureStart = useSharedValue(0);
 
   const setIndex = useCallback(
-    (index: number) => {
+    (index: number, velocityX = 0) => {
       const clamped = Math.max(0, Math.min(index, tabs.length - 1));
+      const pageVelocity = velocityX === 0 ? 0 : -velocityX / screenWidth;
       setActiveIndex(clamped);
-      tabProgress.value = withSpring(clamped, theme.spring.standard);
-      dragX.value = withTiming(0, { duration: 250, easing: Easing.out(Easing.cubic) });
+      pagePosition.value = withSpring(clamped, {
+        ...getSpringConfig('navigation', pageVelocity),
+        reduceMotion: ReduceMotion.System,
+      });
     },
-    [dragX, tabProgress],
+    [pagePosition],
   );
 
   const pan = useMemo(
@@ -51,34 +164,51 @@ export const RootNavigation: React.FC = () => {
       Gesture.Pan()
         .activeOffsetX([-14, 14])
         .failOffsetY([-16, 16])
+        .onBegin(() => {
+          gestureStart.value = pagePosition.value;
+        })
         .onUpdate(event => {
-          dragX.value = event.translationX;
+          const nextPosition =
+            gestureStart.value - event.translationX / screenWidth;
+          const lastIndex = tabs.length - 1;
+
+          if (nextPosition < 0) {
+            pagePosition.value = nextPosition * 0.18;
+          } else if (nextPosition > lastIndex) {
+            pagePosition.value = lastIndex + (nextPosition - lastIndex) * 0.18;
+          } else {
+            pagePosition.value = nextPosition;
+          }
         })
         .onEnd(event => {
-          const shouldMoveRight = event.translationX > screenWidth * 0.3 || event.velocityX > 500;
-          const shouldMoveLeft = event.translationX < -screenWidth * 0.3 || event.velocityX < -500;
-
-          if (shouldMoveRight) {
-            runOnJS(setIndex)(activeIndex - 1);
-          } else if (shouldMoveLeft) {
-            runOnJS(setIndex)(activeIndex + 1);
-          } else {
-            dragX.value = withSpring(0, theme.spring.gentle);
-          }
+          const target = resolveTabTarget({
+            activeIndex,
+            translationX: event.translationX,
+            velocityX: event.velocityX,
+            pageWidth: screenWidth,
+            pageCount: tabs.length,
+          });
+          runOnJS(setIndex)(target, event.velocityX);
         }),
-    [activeIndex, dragX, setIndex],
+    [activeIndex, gestureStart, pagePosition, setIndex],
   );
 
   const screensStyle = useAnimatedStyle(() => {
     return {
-      transform: [{ translateX: -activeIndex * screenWidth + dragX.value }],
+      transform: [{ translateX: -pagePosition.value * screenWidth }],
     };
-  }, [activeIndex]);
+  });
 
   const indicatorStyle = useAnimatedStyle(() => {
     const tabWidth = screenWidth / tabs.length;
     return {
-      transform: [{ translateX: tabProgress.value * tabWidth }],
+      transform: [{ translateX: pagePosition.value * tabWidth }],
+      width: interpolate(
+        Math.abs(pagePosition.value - Math.round(pagePosition.value)),
+        [0, 0.5],
+        [screenWidth / tabs.length - 16, screenWidth / tabs.length + 8],
+        Extrapolation.CLAMP,
+      ),
     };
   });
 
@@ -86,46 +216,41 @@ export const RootNavigation: React.FC = () => {
     <View style={styles.container}>
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.screensWrap, screensStyle]}>
-          <View style={styles.screen}>{<HomeScreen active={activeIndex === 0} />}</View>
-          <View style={styles.screen}>{<HistoryScreen active={activeIndex === 1} onGoHome={() => setIndex(0)} />}</View>
-          <View style={styles.screen}>{<SettingsScreen active={activeIndex === 2} />}</View>
+          <TabScene index={0} pagePosition={pagePosition}>
+            <HomeScreen active={activeIndex === 0} />
+          </TabScene>
+          <TabScene index={1} pagePosition={pagePosition}>
+            <HistoryScreen
+              active={activeIndex === 1}
+              onGoHome={() => setIndex(0)}
+            />
+          </TabScene>
+          <TabScene index={2} pagePosition={pagePosition}>
+            <SettingsScreen active={activeIndex === 2} />
+          </TabScene>
         </Animated.View>
       </GestureDetector>
 
-      <View style={[styles.tabBar, { height: tabBarHeight, paddingBottom: tabBarBottomInset }]}>
-        <Animated.View style={[styles.indicator, indicatorStyle, { width: screenWidth / tabs.length - 16 }]} />
+      <View
+        style={[
+          styles.tabBar,
+          { height: tabBarHeight, paddingBottom: tabBarBottomInset },
+        ]}
+      >
+        <Animated.View style={[styles.indicator, indicatorStyle]} />
         {tabs.map((tab, index) => {
           const selected = activeIndex === index;
+          const label = t(tab.labelKey);
 
           return (
-            <PressableScale
+            <TabButton
               key={tab.id}
-              accessibilityLabel={tab.label}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              containerStyle={styles.tabItem}
-              onPress={() => setIndex(index)}
-              style={styles.tabButton}
-            >
-              <View
-                style={[
-                  styles.tabContent,
-                  selected ? styles.tabContentActive : styles.tabContentInactive,
-                ]}
-              >
-                <Feather
-                  name={tab.icon}
-                  size={20}
-                  color={selected ? theme.colors.primary : theme.colors.gray600}
-                />
-                <AppText
-                  variant="captionSmall"
-                  color={selected ? theme.colors.primary : theme.colors.gray600}
-                >
-                  {tab.label}
-                </AppText>
-              </View>
-            </PressableScale>
+              icon={tab.icon}
+              index={index}
+              label={label}
+              selected={selected}
+              onPress={setIndex}
+            />
           );
         })}
       </View>
@@ -176,13 +301,5 @@ const styles = StyleSheet.create({
   tabContent: {
     alignItems: 'center',
     rowGap: 4,
-  },
-  tabContentActive: {
-    transform: [{ scale: 1 }],
-    opacity: 1,
-  },
-  tabContentInactive: {
-    transform: [{ scale: 0.95 }],
-    opacity: 0.85,
   },
 });

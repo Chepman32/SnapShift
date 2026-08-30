@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
+import { useTranslation } from 'react-i18next';
 import type { SelectedImage } from '../../types/image';
 import { theme } from '../../theme';
 import { formatBytes } from '../../utils/formatters';
@@ -30,6 +31,8 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
   onDelete,
   onReduceAgain,
 }) => {
+  const { t } = useTranslation(['common']);
+
   if (!image) {
     return null;
   }
@@ -50,7 +53,11 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
             <Feather name="x" size={24} color={theme.colors.white} />
           </PressableScale>
           <PressableScale onPress={handleShare} style={styles.iconButton}>
-            <Feather name="more-vertical" size={24} color={theme.colors.white} />
+            <Feather
+              name="more-vertical"
+              size={24}
+              color={theme.colors.white}
+            />
           </PressableScale>
         </View>
 
@@ -64,11 +71,19 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
           showsVerticalScrollIndicator={false}
           showsHorizontalScrollIndicator={false}
         >
-          <Image source={{ uri: image.uri }} style={styles.image} resizeMode="contain" />
+          <Image
+            source={{ uri: image.uri }}
+            style={styles.image}
+            resizeMode="contain"
+          />
         </ScrollView>
 
         <View style={styles.bottomBar}>
-          <AppText variant="bodyMedium" color={theme.colors.white} numberOfLines={1}>
+          <AppText
+            variant="bodyMedium"
+            color={theme.colors.white}
+            numberOfLines={1}
+          >
             {image.fileName}
           </AppText>
 
@@ -79,11 +94,19 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
               </AppText>
             </View>
 
-            <AppText variant="captionLarge" color="rgba(255,255,255,0.9)" style={styles.metaText}>
+            <AppText
+              variant="captionLarge"
+              color="rgba(255,255,255,0.9)"
+              style={styles.metaText}
+            >
               {image.width} × {image.height}
             </AppText>
 
-            <AppText variant="captionLarge" color="rgba(255,255,255,0.9)" style={styles.metaText}>
+            <AppText
+              variant="captionLarge"
+              color="rgba(255,255,255,0.9)"
+              style={styles.metaText}
+            >
               {formatBytes(image.size)}
             </AppText>
           </View>
@@ -93,14 +116,24 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
               <Feather name="share-2" size={22} color={theme.colors.white} />
             </PressableScale>
 
-            <PressableScale onPress={onReduceAgain} style={styles.convertButton}>
+            <PressableScale
+              onPress={onReduceAgain}
+              style={styles.convertButton}
+            >
               <Feather name="repeat" size={18} color={theme.colors.white} />
-              <AppText variant="bodyMedium" color={theme.colors.white} style={styles.convertText}>
-                Reduce Again
+              <AppText
+                variant="bodyMedium"
+                color={theme.colors.white}
+                style={styles.convertText}
+              >
+                {t('common:image.reduceAgain')}
               </AppText>
             </PressableScale>
 
-            <PressableScale onPress={() => onDelete(image.id)} style={styles.deleteButton}>
+            <PressableScale
+              onPress={() => onDelete(image.id)}
+              style={styles.deleteButton}
+            >
               <Feather name="trash-2" size={22} color={theme.colors.error} />
             </PressableScale>
           </View>

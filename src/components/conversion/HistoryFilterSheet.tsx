@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import Slider from '@react-native-community/slider';
+import { useTranslation } from 'react-i18next';
 import { theme } from '../../theme';
 import type { HistoryFilter } from '../../types/image';
 import { AppText } from '../common/AppText';
@@ -27,7 +28,12 @@ const formatPairOptions = [
   'webp-webp',
 ];
 
-const dateRangeOptions: HistoryFilter['dateRange'][] = ['all', 'today', 'week', 'month'];
+const dateRangeOptions: HistoryFilter['dateRange'][] = [
+  'all',
+  'today',
+  'week',
+  'month',
+];
 
 export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
   visible,
@@ -36,6 +42,7 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
   onApply,
   onClear,
 }) => {
+  const { t } = useTranslation(['history']);
   const snapPoints = useMemo(() => ['45%', '75%'], []);
   const [draft, setDraft] = useState<HistoryFilter>(filter);
 
@@ -58,22 +65,26 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
       snapPoints={snapPoints}
       onClose={onClose}
       enablePanDownToClose
-      backdropComponent={props => <BottomSheetBackdrop {...props} opacity={0.35} />}
+      backdropComponent={props => (
+        <BottomSheetBackdrop {...props} opacity={0.35} />
+      )}
       backgroundStyle={styles.sheetBackground}
       handleIndicatorStyle={styles.handle}
     >
       <View style={styles.container}>
         <View style={styles.header}>
-          <AppText variant="headlineMedium">Filter Batches</AppText>
+          <AppText variant="headlineMedium">
+            {t('history:filters.title')}
+          </AppText>
           <PressableScale onPress={onClose} style={styles.closeButton}>
             <AppText variant="bodyMedium" color={theme.colors.gray700}>
-              Close
+              {t('history:filters.close')}
             </AppText>
           </PressableScale>
         </View>
 
         <AppText variant="bodyMedium" style={styles.sectionTitle}>
-          Date Range
+          {t('history:filters.dateRange')}
         </AppText>
         <View style={styles.rowWrap}>
           {dateRangeOptions.map(option => {
@@ -81,23 +92,30 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
             return (
               <PressableScale
                 key={option}
-                onPress={() => setDraft(current => ({ ...current, dateRange: option }))}
+                onPress={() =>
+                  setDraft(current => ({ ...current, dateRange: option }))
+                }
                 style={[
                   styles.chip,
-                  selected && { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary },
+                  selected && {
+                    backgroundColor: theme.colors.primary,
+                    borderColor: theme.colors.primary,
+                  },
                 ]}
               >
                 <AppText
                   variant="captionLarge"
                   color={selected ? theme.colors.white : theme.colors.gray700}
                 >
-                  {option === 'all'
-                    ? 'All Time'
-                    : option === 'week'
-                      ? 'This Week'
+                  {t(
+                    option === 'all'
+                      ? 'history:filters.allTime'
+                      : option === 'week'
+                      ? 'history:filters.thisWeek'
                       : option === 'month'
-                        ? 'This Month'
-                        : 'Today'}
+                      ? 'history:filters.thisMonth'
+                      : 'history:filters.today',
+                  )}
                 </AppText>
               </PressableScale>
             );
@@ -105,7 +123,7 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
         </View>
 
         <AppText variant="bodyMedium" style={styles.sectionTitle}>
-          Output Format
+          {t('history:filters.outputFormat')}
         </AppText>
         <View style={styles.rowWrap}>
           {formatPairOptions.map(pair => {
@@ -116,7 +134,10 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
                 onPress={() => toggleFormat(pair)}
                 style={[
                   styles.chip,
-                  selected && { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary },
+                  selected && {
+                    backgroundColor: theme.colors.primary,
+                    borderColor: theme.colors.primary,
+                  },
                 ]}
               >
                 <AppText
@@ -131,7 +152,7 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
         </View>
 
         <AppText variant="bodyMedium" style={styles.sectionTitle}>
-          Final Batch Size (MB)
+          {t('history:filters.finalBatchSize')}
         </AppText>
 
         <View style={styles.sliderWrap}>
@@ -143,25 +164,27 @@ export const HistoryFilterSheet: React.FC<HistoryFilterSheetProps> = ({
             maximumTrackTintColor={theme.colors.gray200}
             thumbTintColor={theme.colors.primary}
             value={draft.maxSizeMb ?? 100}
-            onValueChange={value => setDraft(current => ({ ...current, maxSizeMb: value }))}
+            onValueChange={value =>
+              setDraft(current => ({ ...current, maxSizeMb: value }))
+            }
           />
           <View style={styles.sliderLabels}>
             <AppText variant="captionLarge" color={theme.colors.gray700}>
-              Min: {draft.minSizeMb ?? 0} MB
+              {t('history:filters.min', { size: draft.minSizeMb ?? 0 })}
             </AppText>
             <AppText variant="captionLarge" color={theme.colors.gray700}>
-              Max: {draft.maxSizeMb ?? 100} MB
+              {t('history:filters.max', { size: draft.maxSizeMb ?? 100 })}
             </AppText>
           </View>
         </View>
 
         <PrimaryButton
-          label="Apply Filters"
+          label={t('history:filters.apply')}
           onPress={() => onApply(draft)}
           style={styles.actionButton}
         />
         <PrimaryButton
-          label="Clear All Filters"
+          label={t('history:filters.clear')}
           onPress={() => {
             onClear();
             setDraft(filter);

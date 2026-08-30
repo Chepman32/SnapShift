@@ -6,6 +6,7 @@ import type { FormatConversion } from '../../types/image';
 import { FORMAT_LABELS, getConversionPresetMeta } from '../../utils/formats';
 import { PressableScale } from '../common/PressableScale';
 import { AppText } from '../common/AppText';
+import { useTranslation } from 'react-i18next';
 
 interface FormatCardProps {
   conversion: FormatConversion;
@@ -13,7 +14,12 @@ interface FormatCardProps {
   onPress: (id: string) => void;
 }
 
-export const FormatCard: React.FC<FormatCardProps> = ({ conversion, selected, onPress }) => {
+export const FormatCard: React.FC<FormatCardProps> = ({
+  conversion,
+  selected,
+  onPress,
+}) => {
+  const { t } = useTranslation(['home']);
   const preset = getConversionPresetMeta(conversion.id);
   const targetColor = theme.formatColors[conversion.target];
 
@@ -24,16 +30,22 @@ export const FormatCard: React.FC<FormatCardProps> = ({ conversion, selected, on
         styles.card,
         {
           borderColor: selected ? theme.colors.primary : theme.colors.gray200,
-          backgroundColor: selected ? theme.colors.primarySubtle : theme.colors.white,
+          backgroundColor: selected
+            ? theme.colors.primarySubtle
+            : theme.colors.white,
           transform: [{ scale: selected ? 1.03 : 1 }],
         },
       ]}
     >
       <View style={styles.headerRow}>
-        <View style={[styles.iconCircle, { backgroundColor: `${targetColor}1A` }]}>
+        <View
+          style={[styles.iconCircle, { backgroundColor: `${targetColor}1A` }]}
+        >
           <Feather name={preset.icon} size={20} color={targetColor} />
         </View>
-        <View style={[styles.outputPill, { backgroundColor: `${targetColor}20` }]}>
+        <View
+          style={[styles.outputPill, { backgroundColor: `${targetColor}20` }]}
+        >
           <AppText variant="captionSmall" color={targetColor}>
             {FORMAT_LABELS[conversion.target]}
           </AppText>
@@ -42,10 +54,14 @@ export const FormatCard: React.FC<FormatCardProps> = ({ conversion, selected, on
 
       <View>
         <AppText variant="bodyMedium" style={styles.title}>
-          {preset.title}
+          {t(preset.titleKey)}
         </AppText>
-        <AppText variant="captionLarge" color={theme.colors.gray600} style={styles.subtitle}>
-          {preset.subtitle}
+        <AppText
+          variant="captionLarge"
+          color={theme.colors.gray600}
+          style={styles.subtitle}
+        >
+          {t(preset.subtitleKey)}
         </AppText>
       </View>
     </PressableScale>

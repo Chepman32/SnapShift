@@ -15,9 +15,78 @@
     "haptics": "Haptic Feedback",
     "sounds": "Sound Effects",
     "appearance": "Appearance",
+    "language": "App Language",
     "clearCache": "Clear Cache",
     "exportHistory": "Export History",
     "resetSettings": "Reset Settings",
     "deleteAllHistory": "Delete All History"
+  },
+  "exportHistoryTitle": "SnapShift Reduction History",
+  "descriptions": {
+    "metadata": "Keep EXIF data in reduced images",
+    "autoSave": "Automatically save reduced images to photo library",
+    "haptics": "Vibration for interactions",
+    "sounds": "Audio feedback for actions",
+    "resetSettings": "Restore default settings",
+    "exportHistory": "Save reduction history as CSV",
+    "deleteAllHistory": "Permanently remove all reduction records"
+  },
+  "quality": {
+    "title": "Reduction Quality",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "maximum": "Maximum",
+    "lowDescription": "Smallest files",
+    "standardDescription": "Balanced quality",
+    "maximumDescription": "Best visual quality"
+  },
+  "naming": {
+    "title": "File Naming",
+    "keepOriginal": "Keep Original Name",
+    "suffix": "Add Suffix (_reduced)",
+    "timestamp": "Add Timestamp",
+    "custom": "Custom Pattern"
+  },
+  "appearance": {
+    "title": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Automatic"
+  },
+  "language": {
+    "title": "App Language",
+    "system": "Use Device Language",
+    "english": "English",
+    "russian": "Русский"
+  },
+  "storage": {
+    "label": "App Storage",
+    "used": "{{size}} used",
+    "originals": "Originals {{size}}",
+    "reduced": "Reduced {{size}}",
+    "cache": "Cache {{size}}"
+  },
+  "about": {
+    "rate": "Rate SnapShift",
+    "rateDescription": "Leave a review on the App Store",
+    "privacy": "Privacy Policy",
+    "privacyDescription": "How we handle your data",
+    "terms": "Terms of Service",
+    "licenses": "Open Source Licenses"
+  },
+  "alerts": {
+    "clearCache": {
+      "title": "Clear Cache?",
+      "message": "This will free up {{size}}."
+    },
+    "reset": {
+      "title": "Reset All Settings?",
+      "message": "Your reduced images will not be affected."
+    },
+    "deleteHistory": {
+      "title": "Delete All History?",
+      "message": "This action cannot be undone. All reduction records will be permanently deleted."
+    }
   }
 }

@@ -24,7 +24,11 @@ import RNFS from 'react-native-fs';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { RNImageConverter } from '../src/native-modules/RNImageConverter';
 import { conversionService } from '../src/services/conversion/conversionService';
-import type { AppSettings, FormatConversion, SelectedImage } from '../src/types/image';
+import type {
+  AppSettings,
+  FormatConversion,
+  SelectedImage,
+} from '../src/types/image';
 
 const mockStat = RNFS.stat as jest.Mock;
 const mockExists = RNFS.exists as jest.Mock;
@@ -44,7 +48,11 @@ const sourceImage: SelectedImage = {
   height: 100,
 };
 
-const conversion: FormatConversion = { id: 'compact-webp', source: 'jpeg', target: 'webp' };
+const conversion: FormatConversion = {
+  id: 'compact-webp',
+  source: 'jpeg',
+  target: 'webp',
+};
 
 const settings: AppSettings = {
   quality: 'high',
@@ -55,6 +63,7 @@ const settings: AppSettings = {
   hapticsEnabled: true,
   soundEnabled: true,
   theme: 'system',
+  language: 'system',
   analyticsEnabled: true,
 };
 
@@ -95,6 +104,7 @@ describe('conversionService', () => {
         hapticsEnabled: true,
         soundEnabled: true,
         theme: 'system',
+        language: 'system',
         analyticsEnabled: true,
       },
       undefined,
@@ -145,6 +155,7 @@ describe('conversionService', () => {
         hapticsEnabled: true,
         soundEnabled: true,
         theme: 'system',
+        language: 'system',
         analyticsEnabled: true,
       },
       undefined,
@@ -156,15 +167,17 @@ describe('conversionService', () => {
   });
 
   it('rejects an empty conversion selection', async () => {
-    await expect(conversionService.validateSelection([])).rejects.toThrow('No images selected');
+    await expect(conversionService.validateSelection([])).rejects.toThrow(
+      'No images selected',
+    );
   });
 
   it('rejects unreadable file paths', async () => {
     mockExists.mockResolvedValue(false);
 
-    await expect(conversionService.validateSelection([sourceImage])).rejects.toThrow(
-      'Unreadable files: source.jpg',
-    );
+    await expect(
+      conversionService.validateSelection([sourceImage]),
+    ).rejects.toThrow('Unreadable files: source.jpg');
   });
 
   it('leaves content URI validation to the native encoder', async () => {
@@ -180,19 +193,27 @@ describe('conversionService', () => {
   });
 
   it('adds storage headroom to the selected image sizes', () => {
-    expect(conversionService.estimateRequiredStorage([{ ...sourceImage, size: 1000 }])).toBe(1150);
+    expect(
+      conversionService.estimateRequiredStorage([
+        { ...sourceImage, size: 1000 },
+      ]),
+    ).toBe(1150);
   });
 
   it('reports when enough storage is available', async () => {
     mockGetFSInfo.mockResolvedValue({ freeSpace: 1001 });
 
-    await expect(conversionService.checkAvailableStorage(1000)).resolves.toBe(true);
+    await expect(conversionService.checkAvailableStorage(1000)).resolves.toBe(
+      true,
+    );
   });
 
   it('reports when storage is insufficient', async () => {
     mockGetFSInfo.mockResolvedValue({ freeSpace: 1000 });
 
-    await expect(conversionService.checkAvailableStorage(1000)).resolves.toBe(false);
+    await expect(conversionService.checkAvailableStorage(1000)).resolves.toBe(
+      false,
+    );
   });
 
   it('honors cancellation before starting the next image', async () => {
@@ -211,6 +232,8 @@ describe('conversionService', () => {
   it('does not fail a completed conversion when photo-library saving is unavailable', async () => {
     mockSaveAsset.mockRejectedValue(new Error('Permission denied'));
 
-    await expect(conversionService.saveToPhotoLibrary(['file:///tmp/reduced.webp'])).resolves.toBeUndefined();
+    await expect(
+      conversionService.saveToPhotoLibrary(['file:///tmp/reduced.webp']),
+    ).resolves.toBeUndefined();
   });
 });

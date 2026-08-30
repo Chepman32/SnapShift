@@ -1,8 +1,10 @@
 import React from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
+import { useTranslation } from 'react-i18next';
 import { theme } from '../../theme';
 import { AppText } from '../common/AppText';
+import { MotionModal } from '../common/MotionModal';
 import { PrimaryButton } from '../common/PrimaryButton';
 
 interface ExportDestinationModalProps {
@@ -18,53 +20,58 @@ export const ExportDestinationModal: React.FC<ExportDestinationModalProps> = ({
   onSelectGallery,
   onSelectFiles,
 }) => {
+  const { t } = useTranslation(['common']);
+
   return (
-    <Modal transparent visible={visible} animationType="fade" statusBarTranslucent>
-      <View style={styles.overlay}>
-        <View style={styles.card}>
-          <View style={styles.iconWrap}>
-            <Feather name="download" size={24} color={theme.colors.primary} />
-          </View>
-
-          <AppText variant="headlineMedium" style={styles.title}>
-            Export Reduced Images
-          </AppText>
-          <AppText variant="bodySmall" color={theme.colors.gray600} style={styles.subtitle}>
-            Choose where to export after reduction completes.
-          </AppText>
-
-          <PrimaryButton
-            label="Save to Gallery"
-            icon="image"
-            onPress={onSelectGallery}
-            style={styles.actionButton}
-          />
-          <PrimaryButton
-            label="Export to Files"
-            icon="folder"
-            variant="secondary"
-            onPress={onSelectFiles}
-            style={styles.actionButton}
-          />
-          <PrimaryButton
-            label="Cancel"
-            icon="x"
-            variant="ghost"
-            onPress={onClose}
-            style={styles.cancelButton}
-          />
-        </View>
+    <MotionModal
+      visible={visible}
+      onRequestClose={onClose}
+      dismissOnBackdrop
+      swipeToDismiss
+      containerStyle={styles.modalContainer}
+      contentStyle={styles.card}
+    >
+      <View style={styles.iconWrap}>
+        <Feather name="download" size={24} color={theme.colors.primary} />
       </View>
-    </Modal>
+
+      <AppText variant="headlineMedium" style={styles.title}>
+        {t('common:exportDestination.title')}
+      </AppText>
+      <AppText
+        variant="bodySmall"
+        color={theme.colors.gray600}
+        style={styles.subtitle}
+      >
+        {t('common:exportDestination.subtitle')}
+      </AppText>
+
+      <PrimaryButton
+        label={t('common:exportDestination.gallery')}
+        icon="image"
+        onPress={onSelectGallery}
+        style={styles.actionButton}
+      />
+      <PrimaryButton
+        label={t('common:exportDestination.files')}
+        icon="folder"
+        variant="secondary"
+        onPress={onSelectFiles}
+        style={styles.actionButton}
+      />
+      <PrimaryButton
+        label={t('common:buttons.cancel')}
+        icon="x"
+        variant="ghost"
+        onPress={onClose}
+        style={styles.cancelButton}
+      />
+    </MotionModal>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
-    alignItems: 'center',
-    justifyContent: 'center',
+  modalContainer: {
     padding: theme.spacing.lg,
   },
   card: {

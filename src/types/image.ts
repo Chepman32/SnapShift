@@ -88,6 +88,7 @@ export interface AppSettings {
   hapticsEnabled: boolean;
   soundEnabled: boolean;
   theme: 'light' | 'dark' | 'system';
+  language: 'en' | 'ru' | 'system';
   analyticsEnabled: boolean;
 }
 

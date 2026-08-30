@@ -29,8 +29,8 @@ export const FORMAT_ICON: Record<ImageFormat, string> = {
 };
 
 export interface ConversionPresetMeta {
-  title: string;
-  subtitle: string;
+  titleKey: string;
+  subtitleKey: string;
   icon: string;
 }
 
@@ -41,24 +41,26 @@ export const CONVERSIONS: FormatConversion[] = [
 
 const conversionPresetMeta: Record<string, ConversionPresetMeta> = {
   'compatible-jpeg': {
-    title: 'Universal',
-    subtitle: 'Balanced size + compatibility',
+    titleKey: 'home:presets.compatible.title',
+    subtitleKey: 'home:presets.compatible.subtitle',
     icon: 'globe',
   },
   'compact-webp': {
-    title: 'Max Reduction',
-    subtitle: 'Smallest files for bulk sharing',
+    titleKey: 'home:presets.compact.title',
+    subtitleKey: 'home:presets.compact.subtitle',
     icon: 'minimize-2',
   },
 };
 
 const fallbackPreset: ConversionPresetMeta = {
-  title: 'Custom',
-  subtitle: 'Output optimization',
+  titleKey: 'home:presets.custom.title',
+  subtitleKey: 'home:presets.custom.subtitle',
   icon: 'sliders',
 };
 
-export const getConversionPresetMeta = (conversionId: string): ConversionPresetMeta => {
+export const getConversionPresetMeta = (
+  conversionId: string,
+): ConversionPresetMeta => {
   return conversionPresetMeta[conversionId] ?? fallbackPreset;
 };
 
@@ -86,7 +88,9 @@ export const parseImageFormatFromName = (
   return undefined;
 };
 
-export const detectFormatFromMime = (mimeType?: string): ImageFormat | undefined => {
+export const detectFormatFromMime = (
+  mimeType?: string,
+): ImageFormat | undefined => {
   if (!mimeType) {
     return undefined;
   }

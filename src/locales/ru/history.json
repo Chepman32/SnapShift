@@ -1,0 +1,62 @@
+{
+  "title": "История сжатия",
+  "searchPlaceholder": "Поиск по обработанным пакетам…",
+  "empty": {
+    "title": "История пока пуста",
+    "subtitle": "Здесь появятся обработанные наборы фото",
+    "cta": "Сжать фото"
+  },
+  "noResults": {
+    "title": "Ничего не найдено",
+    "subtitle": "Попробуйте изменить запрос"
+  },
+  "noMatching": {
+    "title": "Нет подходящих пакетов",
+    "subtitle": "Попробуйте изменить параметры фильтра",
+    "cta": "Сбросить фильтры"
+  },
+  "actions": {
+    "view": "Открыть",
+    "share": "Поделиться",
+    "delete": "Удалить"
+  },
+  "filters": {
+    "title": "Фильтр пакетов",
+    "close": "Закрыть",
+    "dateRange": "Период",
+    "outputFormat": "Формат на выходе",
+    "finalBatchSize": "Размер пакета (МБ)",
+    "allTime": "За всё время",
+    "today": "Сегодня",
+    "thisWeek": "Эта неделя",
+    "thisMonth": "Этот месяц",
+    "min": "Мин.: {{size}} МБ",
+    "max": "Макс.: {{size}} МБ",
+    "apply": "Применить фильтры",
+    "clear": "Сбросить фильтры"
+  },
+  "card": {
+    "toFormatSaved": "В {{format}} · сэкономлено {{percent}}%",
+    "images_one": "{{count}} фото",
+    "images_few": "{{count}} фото",
+    "images_many": "{{count}} фото",
+    "images_other": "{{count}} фото",
+    "savedBytes": "Сэкономлено: {{size}}",
+    "loadingMore": "Загружаем ещё…"
+  },
+  "date": {
+    "today": "Сегодня",
+    "yesterday": "Вчера"
+  },
+  "share": {
+    "title": "Сжатые фото SnapShift",
+    "message_one": "Сжато {{count}} фото",
+    "message_few": "Сжато {{count}} фото",
+    "message_many": "Сжато {{count}} фото",
+    "message_other": "Сжато {{count}} фото"
+  },
+  "deleteConfirmation": {
+    "title": "Удалить пакет?",
+    "message": "Это действие нельзя отменить."
+  }
+}

@@ -1,16 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import {
   Image,
-  Modal,
   StyleSheet,
   View,
   ActivityIndicator,
   Alert,
 } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
+import { useTranslation } from 'react-i18next';
 import { theme } from '../../theme';
 import type { ConversionProgress, SelectedImage } from '../../types/image';
 import { AppText } from '../common/AppText';
+import { MotionModal } from '../common/MotionModal';
 import { PrimaryButton } from '../common/PrimaryButton';
 
 interface ConversionProgressModalProps {
@@ -20,39 +21,42 @@ interface ConversionProgressModalProps {
   onCancel: () => void;
 }
 
-export const ConversionProgressModal: React.FC<ConversionProgressModalProps> = ({
-  visible,
-  progress,
-  currentImage,
-  onCancel,
-}) => {
+export const ConversionProgressModal: React.FC<
+  ConversionProgressModalProps
+> = ({ visible, progress, currentImage, onCancel }) => {
+  const { t } = useTranslation(['common']);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
 
   const percentage = progress?.percentage ?? 0;
 
   const speedLabel = useMemo(() => {
     if (!progress) {
-      return '0 images/sec';
+      return t('common:progress.imagesPerSecond', { value: 0 });
     }
 
-    return `${progress.throughput.toFixed(2)} images/sec`;
-  }, [progress]);
+    return t('common:progress.imagesPerSecond', {
+      value: progress.throughput.toFixed(2),
+    });
+  }, [progress, t]);
 
   const handleCancel = () => {
     setConfirmingCancel(true);
     Alert.alert(
-      'Cancel Reduction?',
+      t('common:progress.cancel.title'),
       progress
-        ? `${progress.completed} of ${progress.total} images have been reduced. Progress will be lost.`
-        : 'Stop this reduction?',
+        ? t('common:progress.cancel.message', {
+            completed: progress.completed,
+            total: progress.total,
+          })
+        : t('common:progress.cancel.emptyMessage'),
       [
         {
-          text: 'Keep Reducing',
+          text: t('common:progress.cancel.keep'),
           style: 'cancel',
           onPress: () => setConfirmingCancel(false),
         },
         {
-          text: 'Stop',
+          text: t('common:progress.cancel.stop'),
           style: 'destructive',
           onPress: () => {
             setConfirmingCancel(false);
@@ -64,61 +68,76 @@ export const ConversionProgressModal: React.FC<ConversionProgressModalProps> = (
   };
 
   return (
-    <Modal transparent visible={visible} animationType="fade" statusBarTranslucent>
-      <View style={styles.overlay}>
-        <View style={styles.card}>
-          <View style={styles.thumbnailWrap}>
-            {currentImage ? (
-              <Image source={{ uri: currentImage.thumbnailUri ?? currentImage.uri }} style={styles.thumbnail} />
-            ) : (
-              <View style={[styles.thumbnail, styles.thumbnailPlaceholder]}>
-                <Feather name="image" size={24} color={theme.colors.primary} />
-              </View>
-            )}
-          </View>
-
-          <View style={styles.animationWrap}>
-            <ActivityIndicator size="large" color={theme.colors.primary} />
-          </View>
-
-          <AppText variant="bodyLarge" style={styles.currentText}>
-            {progress
-              ? `Reducing image ${progress.completed + 1} of ${progress.total}`
-              : 'Preparing reduction...'}
-          </AppText>
-
-          <AppText variant="headlineLarge" color={theme.colors.primary} style={styles.percentText}>
-            {percentage}% Complete
-          </AppText>
-
-          <AppText variant="captionLarge" color={theme.colors.gray600} style={styles.speedText}>
-            {speedLabel}
-          </AppText>
-
-          <View style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: `${percentage}%` }]} />
-          </View>
-
-          <PrimaryButton
-            label={confirmingCancel ? 'Cancelling...' : 'Cancel Reduction'}
-            icon="x-circle"
-            variant="secondary"
-            onPress={handleCancel}
-            style={styles.cancelButton}
-            disabled={confirmingCancel}
+    <MotionModal
+      visible={visible}
+      backdropColor="rgba(0,0,0,0.85)"
+      containerStyle={styles.modalContainer}
+      contentStyle={styles.card}
+    >
+      <View style={styles.thumbnailWrap}>
+        {currentImage ? (
+          <Image
+            source={{ uri: currentImage.thumbnailUri ?? currentImage.uri }}
+            style={styles.thumbnail}
           />
-        </View>
+        ) : (
+          <View style={[styles.thumbnail, styles.thumbnailPlaceholder]}>
+            <Feather name="image" size={24} color={theme.colors.primary} />
+          </View>
+        )}
       </View>
-    </Modal>
+
+      <View style={styles.animationWrap}>
+        <ActivityIndicator size="large" color={theme.colors.primary} />
+      </View>
+
+      <AppText variant="bodyLarge" style={styles.currentText}>
+        {progress
+          ? t('common:progress.current', {
+              current: progress.completed + 1,
+              total: progress.total,
+            })
+          : t('common:progress.preparing')}
+      </AppText>
+
+      <AppText
+        variant="headlineLarge"
+        color={theme.colors.primary}
+        style={styles.percentText}
+      >
+        {t('common:progress.complete', { percentage })}
+      </AppText>
+
+      <AppText
+        variant="captionLarge"
+        color={theme.colors.gray600}
+        style={styles.speedText}
+      >
+        {speedLabel}
+      </AppText>
+
+      <View style={styles.progressTrack}>
+        <View style={[styles.progressFill, { width: `${percentage}%` }]} />
+      </View>
+
+      <PrimaryButton
+        label={
+          confirmingCancel
+            ? t('common:progress.cancel.cancelling')
+            : t('common:progress.cancel.action')
+        }
+        icon="x-circle"
+        variant="secondary"
+        onPress={handleCancel}
+        style={styles.cancelButton}
+        disabled={confirmingCancel}
+      />
+    </MotionModal>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.85)',
-    justifyContent: 'center',
-    alignItems: 'center',
+  modalContainer: {
     padding: theme.spacing.lg,
   },
   card: {

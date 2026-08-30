@@ -19,6 +19,7 @@ const settings: AppSettings = {
   hapticsEnabled: true,
   soundEnabled: true,
   theme: 'system',
+  language: 'system',
   analyticsEnabled: true,
 };
 
@@ -39,32 +40,56 @@ describe('RNImageConverter compression options', () => {
       Platform: { OS: 'android' },
     }));
 
-    RNImageConverter = require('../src/native-modules/RNImageConverter').RNImageConverter;
+    RNImageConverter =
+      require('../src/native-modules/RNImageConverter').RNImageConverter;
   });
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockNativeConvertImage.mockResolvedValue({ outputPath: '/tmp/output.jpg', metadata: {} });
+    mockNativeConvertImage.mockResolvedValue({
+      outputPath: '/tmp/output.jpg',
+      metadata: {},
+    });
     mockNativeConvertBatch.mockResolvedValue({ outputPaths: [], failed: [] });
   });
 
   it('passes the High JPEG savings target to the native encoder', async () => {
-    await RNImageConverter.convertImage('/tmp/source.jpg', 'jpeg', 'high', settings);
+    await RNImageConverter.convertImage(
+      '/tmp/source.jpg',
+      'jpeg',
+      'high',
+      settings,
+    );
 
-    expect(mockNativeConvertImage).toHaveBeenCalledWith('/tmp/source.jpg', 'jpeg', 0.9, {
-      preserveMetadata: true,
-      minimumQuality: 0.5,
-      targetOutputRatio: 0.5,
-    });
+    expect(mockNativeConvertImage).toHaveBeenCalledWith(
+      '/tmp/source.jpg',
+      'jpeg',
+      0.9,
+      {
+        preserveMetadata: true,
+        minimumQuality: 0.5,
+        targetOutputRatio: 0.5,
+      },
+    );
   });
 
   it('passes the stronger WebP savings target to batch conversion', async () => {
-    await RNImageConverter.convertBatch(['/tmp/source.jpg'], 'webp', 'high', settings);
+    await RNImageConverter.convertBatch(
+      ['/tmp/source.jpg'],
+      'webp',
+      'high',
+      settings,
+    );
 
-    expect(mockNativeConvertBatch).toHaveBeenCalledWith(['/tmp/source.jpg'], 'webp', 0.9, {
-      preserveMetadata: true,
-      minimumQuality: 0.5,
-      targetOutputRatio: 0.4,
-    });
+    expect(mockNativeConvertBatch).toHaveBeenCalledWith(
+      ['/tmp/source.jpg'],
+      'webp',
+      0.9,
+      {
+        preserveMetadata: true,
+        minimumQuality: 0.5,
+        targetOutputRatio: 0.4,
+      },
+    );
   });
 });

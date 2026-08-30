@@ -4,18 +4,25 @@ import Feather from 'react-native-vector-icons/Feather';
 import { theme } from '../../theme';
 import { AppText } from '../common/AppText';
 import { PressableScale } from '../common/PressableScale';
+import { useTranslation } from 'react-i18next';
 
 interface AddMoreCardProps {
   onPress: () => void;
 }
 
 export const AddMoreCard: React.FC<AddMoreCardProps> = ({ onPress }) => {
+  const { t } = useTranslation(['home']);
+
   return (
     <PressableScale onPress={onPress} style={styles.card}>
       <View style={styles.content}>
         <Feather name="plus-circle" size={32} color={theme.colors.gray500} />
-        <AppText variant="bodySmall" color={theme.colors.gray700} style={styles.label}>
-          Add More
+        <AppText
+          variant="bodySmall"
+          color={theme.colors.gray700}
+          style={styles.label}
+        >
+          {t('home:addMore')}
         </AppText>
       </View>
     </PressableScale>

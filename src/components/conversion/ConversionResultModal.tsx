@@ -1,10 +1,12 @@
-import React, { useMemo } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import React, { useMemo, useRef } from 'react';
+import { StyleSheet } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
+import { useTranslation } from 'react-i18next';
 import type { ConversionResult } from '../../types/image';
 import { theme } from '../../theme';
 import { formatBytes } from '../../utils/formatters';
 import { AppText } from '../common/AppText';
+import { MotionModal } from '../common/MotionModal';
 import { PrimaryButton } from '../common/PrimaryButton';
 
 interface ConversionResultModalProps {
@@ -22,120 +24,140 @@ export const ConversionResultModal: React.FC<ConversionResultModalProps> = ({
   onViewResults,
   onRetryFailed,
 }) => {
+  const { t } = useTranslation(['common']);
+  const retainedResult = useRef<ConversionResult | undefined>(result);
+  if (result) {
+    retainedResult.current = result;
+  }
+  const displayedResult = result ?? retainedResult.current;
+
   const state = useMemo(() => {
-    if (!result) {
+    if (!displayedResult) {
       return 'none';
     }
 
-    if (result.successful.length > 0 && result.failed.length === 0) {
+    if (
+      displayedResult.successful.length > 0 &&
+      displayedResult.failed.length === 0
+    ) {
       return 'success';
     }
 
-    if (result.successful.length > 0 && result.failed.length > 0) {
+    if (
+      displayedResult.successful.length > 0 &&
+      displayedResult.failed.length > 0
+    ) {
       return 'partial';
     }
 
     return 'failure';
-  }, [result]);
+  }, [displayedResult]);
 
-  if (!result || state === 'none') {
+  if (!displayedResult || state === 'none') {
     return null;
   }
 
-  const total = result.successful.length + result.failed.length;
-  const totalBefore = result.successful.reduce((sum, item) => sum + item.originalSize, 0);
-  const totalAfter = result.successful.reduce((sum, item) => sum + item.outputSize, 0);
+  const total = displayedResult.successful.length + displayedResult.failed.length;
+  const totalBefore = displayedResult.successful.reduce(
+    (sum, item) => sum + item.originalSize,
+    0,
+  );
+  const totalAfter = displayedResult.successful.reduce(
+    (sum, item) => sum + item.outputSize,
+    0,
+  );
   const savedBytes = Math.max(totalBefore - totalAfter, 0);
-  const savedPercent = totalBefore > 0 ? Math.round((savedBytes / totalBefore) * 100) : 0;
+  const savedPercent =
+    totalBefore > 0 ? Math.round((savedBytes / totalBefore) * 100) : 0;
 
   const visual = {
     success: {
       icon: 'check-circle',
       color: theme.colors.success,
-      title: 'Reduction Complete',
-      subtitle: `Saved ${formatBytes(savedBytes)} (${savedPercent}%) across ${result.successful.length} images`,
+      title: t('common:result.success.title'),
+      subtitle: t('common:result.success.subtitle', {
+        saved: formatBytes(savedBytes),
+        percent: savedPercent,
+        count: displayedResult.successful.length,
+      }),
       background: theme.colors.successBackground,
     },
     partial: {
       icon: 'alert-triangle',
       color: theme.colors.warning,
-      title: `${result.successful.length} of ${total} images reduced`,
-      subtitle: `${result.failed.length} images failed. Saved ${formatBytes(savedBytes)} so far`,
+      title: t('common:result.partial.title', {
+        successful: displayedResult.successful.length,
+        total,
+      }),
+      subtitle: t('common:result.partial.subtitle', {
+        failed: displayedResult.failed.length,
+        saved: formatBytes(savedBytes),
+      }),
       background: theme.colors.warningBackground,
     },
     failure: {
       icon: 'x-circle',
       color: theme.colors.error,
-      title: 'Reduction Failed',
-      subtitle:
-        result.failed[0]?.reason ?? 'All files failed due to an unknown error.',
+      title: t('common:result.failure.title'),
+      subtitle: t('common:result.failure.unknown'),
       background: theme.colors.errorBackground,
     },
   }[state];
 
   return (
-    <Modal
-      transparent
+    <MotionModal
       visible={visible}
-      animationType="fade"
-      statusBarTranslucent
       onRequestClose={onClose}
+      dismissOnBackdrop
+      swipeToDismiss
+      containerStyle={styles.modalContainer}
+      contentStyle={[styles.card, { backgroundColor: visual.background }]}
+      overlayTestID="conversion-result-modal-overlay"
+      contentTestID="conversion-result-modal-card"
     >
-      <Pressable
-        testID="conversion-result-modal-overlay"
-        style={styles.overlay}
-        onPress={onClose}
+      <Feather name={visual.icon} size={80} color={visual.color} />
+      <AppText variant="headlineMedium" style={styles.title}>
+        {visual.title}
+      </AppText>
+      <AppText
+        variant="bodyMedium"
+        color={theme.colors.gray700}
+        style={styles.subtitle}
       >
-        <View
-          testID="conversion-result-modal-card"
-          style={[styles.card, { backgroundColor: visual.background }]}
-          onStartShouldSetResponder={() => true}
-        >
-          <Feather name={visual.icon} size={80} color={visual.color} />
-          <AppText variant="headlineMedium" style={styles.title}>
-            {visual.title}
-          </AppText>
-          <AppText variant="bodyMedium" color={theme.colors.gray700} style={styles.subtitle}>
-            {visual.subtitle}
-          </AppText>
+        {visual.subtitle}
+      </AppText>
 
-          <PrimaryButton
-            label="View Reduced Images"
-            icon="folder-open"
-            onPress={onViewResults}
-            style={styles.button}
-            variant={state === 'success' ? 'primary' : 'secondary'}
-          />
+      <PrimaryButton
+        label={t('common:result.viewImages')}
+        icon="folder-open"
+        onPress={onViewResults}
+        style={styles.button}
+        variant={state === 'success' ? 'primary' : 'secondary'}
+      />
 
-          {result.failed.length > 0 ? (
-            <PrimaryButton
-              label="Retry Failed"
-              icon="repeat"
-              variant="secondary"
-              onPress={onRetryFailed}
-              style={styles.smallButton}
-            />
-          ) : null}
+      {displayedResult.failed.length > 0 ? (
+        <PrimaryButton
+          label={t('common:result.retryFailed')}
+          icon="repeat"
+          variant="secondary"
+          onPress={onRetryFailed}
+          style={styles.smallButton}
+        />
+      ) : null}
 
-          <PrimaryButton
-            label="Reduce More Images"
-            icon="plus"
-            variant="secondary"
-            onPress={onClose}
-            style={styles.smallButton}
-          />
-        </View>
-      </Pressable>
-    </Modal>
+      <PrimaryButton
+        label={t('common:result.reduceMore')}
+        icon="plus"
+        variant="secondary"
+        onPress={onClose}
+        style={styles.smallButton}
+      />
+    </MotionModal>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+  modalContainer: {
     padding: theme.spacing.lg,
   },
   card: {

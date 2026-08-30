@@ -1,7 +1,13 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
+import i18next from 'i18next';
+import { I18nextProvider, initReactI18next } from 'react-i18next';
+import { PressableScale } from '../src/components/common/PressableScale';
 import { RootNavigation } from '../src/navigation/RootNavigation';
+
+const mockWithSpring = jest.fn((value: number) => value);
+const mockWithTiming = jest.fn((value: number) => value);
 
 jest.mock('react-native-vector-icons/Feather', () => 'Feather');
 
@@ -12,12 +18,17 @@ jest.mock('react-native-reanimated', () => {
     __esModule: true,
     default: { View: NativeView },
     Easing: { cubic: 'cubic', out: (easing: unknown) => easing },
-    interpolate: (_value: number, _input: number[], output: number[]) => output[0],
+    interpolate: (_value: number, _input: number[], output: number[]) =>
+      output[0],
+    Extrapolation: { CLAMP: 'clamp' },
+    ReduceMotion: { System: 'system' },
     runOnJS: (callback: (...args: unknown[]) => unknown) => callback,
     useAnimatedStyle: (factory: () => object) => factory(),
     useSharedValue: (value: number) => ({ value }),
-    withSpring: (value: number) => value,
-    withTiming: (value: number) => value,
+    withSpring: (value: number, config: object) =>
+      mockWithSpring(value, config),
+    withTiming: (value: number, config: object) =>
+      mockWithTiming(value, config),
   };
 });
 
@@ -30,8 +41,9 @@ jest.mock('react-native-gesture-handler', () => {
   const { View: NativeView } = require('react-native');
 
   const pan = {
-    activeOffsetX: () => pan,
-    failOffsetY: () => pan,
+    activeOffsetX: (_offset: unknown) => pan,
+    failOffsetY: (_offset: unknown) => pan,
+    onBegin: () => pan,
     onUpdate: () => pan,
     onEnd: () => pan,
   };
@@ -47,41 +59,124 @@ jest.mock('../src/screens/HomeScreen/HomeScreen', () => {
   const ReactModule = require('react');
   const { View: NativeView } = require('react-native');
 
-  return { HomeScreen: () => ReactModule.createElement(NativeView, { testID: 'home-screen' }) };
+  return {
+    HomeScreen: () =>
+      ReactModule.createElement(NativeView, { testID: 'home-screen' }),
+  };
 });
 
 jest.mock('../src/screens/HistoryScreen/HistoryScreen', () => {
   const ReactModule = require('react');
   const { View: NativeView } = require('react-native');
 
-  return { HistoryScreen: () => ReactModule.createElement(NativeView, { testID: 'history-screen' }) };
+  return {
+    HistoryScreen: () =>
+      ReactModule.createElement(NativeView, { testID: 'history-screen' }),
+  };
 });
 
 jest.mock('../src/screens/SettingsScreen/SettingsScreen', () => {
   const ReactModule = require('react');
   const { View: NativeView } = require('react-native');
 
-  return { SettingsScreen: () => ReactModule.createElement(NativeView, { testID: 'settings-screen' }) };
+  return {
+    SettingsScreen: () =>
+      ReactModule.createElement(NativeView, { testID: 'settings-screen' }),
+  };
 });
 
 describe('RootNavigation', () => {
-  it.each(['Reduce', 'Batches', 'Settings'])('%s tab fills its equal-width container', label => {
+  const testI18n = i18next.createInstance();
+
+  beforeAll(async () => {
+    await testI18n.use(initReactI18next).init({
+      lng: 'en',
+      fallbackLng: 'en',
+      resources: {
+        en: {
+          common: {
+            tabs: {
+              home: 'Reduce',
+              history: 'Batches',
+              settings: 'Settings',
+            },
+          },
+        },
+      },
+    });
+  });
+
+  beforeEach(() => {
+    mockWithSpring.mockClear();
+    mockWithTiming.mockClear();
+  });
+
+  it.each(['Reduce', 'Batches', 'Settings'])(
+    '%s tab fills its equal-width container',
+    label => {
+      let renderer: TestRenderer.ReactTestRenderer | undefined;
+
+      act(() => {
+        renderer = TestRenderer.create(
+          <I18nextProvider i18n={testI18n}>
+            <RootNavigation />
+          </I18nextProvider>,
+        );
+      });
+
+      if (!renderer) {
+        throw new Error('Expected root navigation to render');
+      }
+
+      const tabLayers = renderer.root.findAll(
+        node =>
+          node.props.accessibilityRole === 'tab' &&
+          node.props.accessibilityLabel === label,
+      );
+
+      expect(
+        tabLayers.some(
+          tab => StyleSheet.flatten(tab.parent?.props.style)?.flex === 1,
+        ),
+      ).toBe(true);
+    },
+  );
+
+  it('springs the page and indicator together when a tab is selected', () => {
     let renderer: TestRenderer.ReactTestRenderer | undefined;
 
     act(() => {
-      renderer = TestRenderer.create(<RootNavigation />);
+      renderer = TestRenderer.create(
+        <I18nextProvider i18n={testI18n}>
+          <RootNavigation />
+        </I18nextProvider>,
+      );
     });
 
     if (!renderer) {
       throw new Error('Expected root navigation to render');
     }
 
-    const tabLayers = renderer.root.findAll(
-      node => node.props.accessibilityRole === 'tab' && node.props.accessibilityLabel === label,
-    );
+    const batchesTab = renderer.root
+      .findAllByType(PressableScale)
+      .find(node => node.props.accessibilityLabel === 'Batches');
 
-    expect(
-      tabLayers.some(tab => StyleSheet.flatten(tab.parent?.props.style)?.flex === 1),
-    ).toBe(true);
+    if (!batchesTab) {
+      throw new Error('Expected the batches tab to be pressable');
+    }
+
+    mockWithSpring.mockClear();
+
+    act(() => batchesTab.props.onPress());
+
+    expect(mockWithSpring).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({
+        damping: 23,
+        stiffness: 240,
+        velocity: 0,
+      }),
+    );
+    expect(mockWithTiming).not.toHaveBeenCalled();
   });
 });

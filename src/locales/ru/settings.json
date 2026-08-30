@@ -1,0 +1,92 @@
+{
+  "title": "Настройки",
+  "sections": {
+    "conversion": "Сжатие",
+    "storage": "Хранилище",
+    "general": "Общие",
+    "about": "О приложении",
+    "advanced": "Дополнительно"
+  },
+  "rows": {
+    "quality": "Качество",
+    "metadata": "Сохранять метаданные",
+    "autoSave": "Сохранять в Фото",
+    "naming": "Имя файла",
+    "haptics": "Тактильный отклик",
+    "sounds": "Звуки",
+    "appearance": "Оформление",
+    "language": "Язык приложения",
+    "clearCache": "Очистить кэш",
+    "exportHistory": "Экспортировать историю",
+    "resetSettings": "Сбросить настройки",
+    "deleteAllHistory": "Удалить всю историю"
+  },
+  "exportHistoryTitle": "История сжатия SnapShift",
+  "descriptions": {
+    "metadata": "Сохранять данные EXIF в обработанных фото",
+    "autoSave": "Автоматически сохранять обработанные фото в медиатеку",
+    "haptics": "Вибрация при действиях",
+    "sounds": "Звуковой отклик при действиях",
+    "resetSettings": "Вернуть настройки по умолчанию",
+    "exportHistory": "Сохранить историю сжатия в CSV",
+    "deleteAllHistory": "Безвозвратно удалить все записи"
+  },
+  "quality": {
+    "title": "Качество сжатия",
+    "low": "Низкое",
+    "medium": "Среднее",
+    "high": "Высокое",
+    "maximum": "Максимальное",
+    "lowDescription": "Самый маленький размер",
+    "standardDescription": "Баланс качества и размера",
+    "maximumDescription": "Лучшее качество изображения"
+  },
+  "naming": {
+    "title": "Имя файла",
+    "keepOriginal": "Оставить исходное имя",
+    "suffix": "Добавить суффикс (_reduced)",
+    "timestamp": "Добавить дату и время",
+    "custom": "Свой шаблон"
+  },
+  "appearance": {
+    "title": "Оформление",
+    "light": "Светлое",
+    "dark": "Тёмное",
+    "system": "Автоматически"
+  },
+  "language": {
+    "title": "Язык приложения",
+    "system": "Как на устройстве",
+    "english": "English",
+    "russian": "Русский"
+  },
+  "storage": {
+    "label": "Хранилище приложения",
+    "used": "Занято: {{size}}",
+    "originals": "Оригиналы: {{size}}",
+    "reduced": "Сжатые: {{size}}",
+    "cache": "Кэш: {{size}}"
+  },
+  "about": {
+    "rate": "Оценить SnapShift",
+    "rateDescription": "Оставить отзыв в App Store",
+    "privacy": "Политика конфиденциальности",
+    "privacyDescription": "Как мы обращаемся с вашими данными",
+    "terms": "Условия использования",
+    "licenses": "Лицензии с открытым исходным кодом"
+  },
+  "alerts": {
+    "clearCache": {
+      "title": "Очистить кэш?",
+      "message": "Освободится {{size}}."
+    },
+    "reset": {
+      "title": "Сбросить все настройки?",
+      "message": "Сжатые фотографии не будут затронуты."
+    },
+    "deleteHistory": {
+      "title": "Удалить всю историю?",
+      "message": "Это действие нельзя отменить. Все записи о сжатии будут удалены безвозвратно."
+    }
+  }
+}

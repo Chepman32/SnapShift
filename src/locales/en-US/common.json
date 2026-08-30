@@ -2,15 +2,65 @@
   "appName": "SnapShift",
   "buttons": {
     "cancel": "Cancel",
+    "close": "Close",
     "done": "Done",
     "save": "Save",
     "skip": "Skip",
     "clear": "Clear",
-    "apply": "Apply"
+    "apply": "Apply",
+    "delete": "Delete",
+    "share": "Share",
+    "view": "View",
+    "retry": "Retry"
   },
   "tabs": {
     "home": "Reduce",
     "history": "Batches",
     "settings": "Settings"
+  },
+  "exportDestination": {
+    "title": "Export Reduced Images",
+    "subtitle": "Choose where to export after reduction completes.",
+    "gallery": "Save to Gallery",
+    "files": "Export to Files"
+  },
+  "progress": {
+    "imagesPerSecond": "{{value}} images/sec",
+    "imagesPerSecond_one": "{{count}} image/sec",
+    "imagesPerSecond_few": "{{count}} images/sec",
+    "imagesPerSecond_many": "{{count}} images/sec",
+    "imagesPerSecond_other": "{{count}} images/sec",
+    "current": "Reducing image {{current}} of {{total}}",
+    "preparing": "Preparing reduction...",
+    "complete": "{{percentage}}% Complete",
+    "cancel": {
+      "title": "Cancel Reduction?",
+      "message": "{{completed}} of {{total}} images have been reduced. Progress will be lost.",
+      "emptyMessage": "Stop this reduction?",
+      "keep": "Keep Reducing",
+      "stop": "Stop",
+      "cancelling": "Cancelling...",
+      "action": "Cancel Reduction"
+    }
+  },
+  "result": {
+    "success": {
+      "title": "Reduction Complete",
+      "subtitle": "Saved {{saved}} ({{percent}}%) across {{count}} images"
+    },
+    "partial": {
+      "title": "{{successful}} of {{total}} images reduced",
+      "subtitle": "{{failed}} images failed. Saved {{saved}} so far"
+    },
+    "failure": {
+      "title": "Reduction Failed",
+      "unknown": "All files failed due to an unknown error."
+    },
+    "viewImages": "View Reduced Images",
+    "retryFailed": "Retry Failed",
+    "reduceMore": "Reduce More Images"
+  },
+  "image": {
+    "reduceAgain": "Reduce Again"
   }
 }

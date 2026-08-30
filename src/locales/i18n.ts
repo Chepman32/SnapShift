@@ -7,24 +7,51 @@ import home from './en-US/home.json';
 import history from './en-US/history.json';
 import settings from './en-US/settings.json';
 import errors from './en-US/errors.json';
+import ruCommon from './ru/common.json';
+import ruHome from './ru/home.json';
+import ruHistory from './ru/history.json';
+import ruSettings from './ru/settings.json';
+import ruErrors from './ru/errors.json';
+import {
+  resolveDeviceLanguage,
+  supportedLanguages,
+  type SupportedLanguage,
+} from './resolveDeviceLanguage';
 
-const resources = {
-  'en-US': {
+export const resources = {
+  en: {
     common,
     home,
     history,
     settings,
     errors,
   },
+  ru: {
+    common: ruCommon,
+    home: ruHome,
+    history: ruHistory,
+    settings: ruSettings,
+    errors: ruErrors,
+  },
 };
 
-const locale = RNLocalize.getLocales()[0]?.languageTag ?? 'en-US';
+export const getSystemLanguage = (): SupportedLanguage => {
+  return resolveDeviceLanguage(RNLocalize.getLocales());
+};
+
+export const changeAppLanguage = (
+  preference: SupportedLanguage | 'system',
+): Promise<unknown> => {
+  const language = preference === 'system' ? getSystemLanguage() : preference;
+  return i18n.changeLanguage(language);
+};
 
 i18n.use(initReactI18next).init({
   compatibilityJSON: 'v4',
   resources,
-  lng: locale in resources ? locale : 'en-US',
-  fallbackLng: 'en-US',
+  lng: getSystemLanguage(),
+  fallbackLng: 'en',
+  supportedLngs: supportedLanguages,
   interpolation: {
     escapeValue: false,
   },
