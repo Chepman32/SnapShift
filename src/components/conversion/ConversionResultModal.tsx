@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import type { ConversionResult } from '../../types/image';
 import { theme } from '../../theme';
@@ -12,7 +12,6 @@ interface ConversionResultModalProps {
   visible: boolean;
   onClose: () => void;
   onViewResults: () => void;
-  onCompare: () => void;
   onRetryFailed: () => void;
 }
 
@@ -21,7 +20,6 @@ export const ConversionResultModal: React.FC<ConversionResultModalProps> = ({
   visible,
   onClose,
   onViewResults,
-  onCompare,
   onRetryFailed,
 }) => {
   const state = useMemo(() => {
@@ -76,9 +74,23 @@ export const ConversionResultModal: React.FC<ConversionResultModalProps> = ({
   }[state];
 
   return (
-    <Modal transparent visible={visible} animationType="fade" statusBarTranslucent>
-      <View style={styles.overlay}>
-        <View style={[styles.card, { backgroundColor: visual.background }]}> 
+    <Modal
+      transparent
+      visible={visible}
+      animationType="fade"
+      statusBarTranslucent
+      onRequestClose={onClose}
+    >
+      <Pressable
+        testID="conversion-result-modal-overlay"
+        style={styles.overlay}
+        onPress={onClose}
+      >
+        <View
+          testID="conversion-result-modal-card"
+          style={[styles.card, { backgroundColor: visual.background }]}
+          onStartShouldSetResponder={() => true}
+        >
           <Feather name={visual.icon} size={80} color={visual.color} />
           <AppText variant="headlineMedium" style={styles.title}>
             {visual.title}
@@ -93,14 +105,6 @@ export const ConversionResultModal: React.FC<ConversionResultModalProps> = ({
             onPress={onViewResults}
             style={styles.button}
             variant={state === 'success' ? 'primary' : 'secondary'}
-          />
-
-          <PrimaryButton
-            label="Compare Quality"
-            icon="eye"
-            variant="ghost"
-            onPress={onCompare}
-            style={styles.smallButton}
           />
 
           {result.failed.length > 0 ? (
@@ -121,7 +125,7 @@ export const ConversionResultModal: React.FC<ConversionResultModalProps> = ({
             style={styles.smallButton}
           />
         </View>
-      </View>
+      </Pressable>
     </Modal>
   );
 };

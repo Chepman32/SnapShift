@@ -44,7 +44,6 @@ import { ConversionProgressModal } from '../../components/conversion/ConversionP
 import { ConversionResultModal } from '../../components/conversion/ConversionResultModal';
 import { ExportDestinationModal } from '../../components/conversion/ExportDestinationModal';
 import { ImageDetailModal } from '../../components/conversion/ImageDetailModal';
-import { QualityComparisonModal } from '../../components/conversion/QualityComparisonModal';
 import { useHaptics } from '../../hooks/useHaptics';
 
 type AddMoreGridItem = {
@@ -144,13 +143,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
   const addHistoryItem = useHistoryStore(state => state.addHistoryItem);
 
   const [detailImage, setDetailImage] = useState<SelectedImage | undefined>();
-  const [showComparison, setShowComparison] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
   const [lastExportDestination, setLastExportDestination] = useState<ExportDestination>('gallery');
-  const [comparisonPair, setComparisonPair] = useState<{
-    original: SelectedImage;
-    converted: SelectedImage;
-  } | null>(null);
   const [viewingConverted, setViewingConverted] = useState<SelectedImage[]>([]);
 
   const abortRef = useRef<AbortController | null>(null);
@@ -305,15 +299,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
       setViewingConverted(converted);
 
       if (conversionResult.successful.length > 0) {
-        const firstConverted = converted[0];
-        const original = targets.find(item => item.id === conversionResult.successful[0].sourceId);
-        if (original) {
-          setComparisonPair({
-            original,
-            converted: firstConverted,
-          });
-        }
-
         if (destination === 'files') {
           const firstUri = conversionResult.successful[0]?.outputUri;
           if (firstUri) {
@@ -583,7 +568,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
         result={result}
         onClose={closeResult}
         onViewResults={openResults}
-        onCompare={() => setShowComparison(true)}
         onRetryFailed={retryFailed}
       />
 
@@ -601,24 +585,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ active }) => {
         }}
       />
 
-      <QualityComparisonModal
-        visible={showComparison && Boolean(comparisonPair)}
-        original={comparisonPair?.original}
-        converted={comparisonPair?.converted}
-        onClose={() => setShowComparison(false)}
-        onSwap={() => {
-          setComparisonPair(current => {
-            if (!current) {
-              return null;
-            }
-
-            return {
-              original: current.converted,
-              converted: current.original,
-            };
-          });
-        }}
-      />
     </View>
   );
 };

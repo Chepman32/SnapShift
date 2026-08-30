@@ -1,9 +1,7 @@
 import { Image, NativeModules, Platform } from 'react-native';
 import RNFS from 'react-native-fs';
 import type { AppSettings, ImageFormat, ImageMetadata, QualityLevel } from '../types/image';
-import { FORMAT_EXTENSIONS } from '../utils/formats';
-import { QUALITY_TO_RATIO } from '../utils/quality';
-import { fileSystemService } from '../services/file-system/fileSystemService';
+import { getCompressionProfile } from '../utils/quality';
 
 interface NativeConverterModule {
   convertImage: (
@@ -66,39 +64,8 @@ const getMetadataFallback = async (path: string): Promise<ImageMetadata> => {
   };
 };
 
-const convertFallback = async (
-  sourcePath: string,
-  outputFormat: ImageFormat,
-  settings: AppSettings,
-): Promise<{ outputPath: string; metadata: ImageMetadata }> => {
-  const normalizedPath = sourcePath.startsWith('file://')
-    ? sourcePath.replace('file://', '')
-    : sourcePath;
-
-  const sourceName = normalizedPath.split('/').pop() ?? 'image.jpg';
-  const outputPath = await fileSystemService.createOutputPath(sourceName, outputFormat, settings);
-  await RNFS.copyFile(normalizedPath, outputPath);
-
-  // Fallback keeps source bytes when native converter is unavailable,
-  // but preserves product flow and saves with target extension.
-  const ext = FORMAT_EXTENSIONS[outputFormat];
-  const renamedPath = outputPath.replace(/\.[^.]+$/, `.${ext}`);
-  if (renamedPath !== outputPath) {
-    await RNFS.moveFile(outputPath, renamedPath);
-  }
-
-  const metadata = await getMetadataFallback(`file://${renamedPath}`);
-  return {
-    outputPath: renamedPath,
-    metadata: {
-      ...metadata,
-      format: outputFormat,
-    },
-  };
-};
-
 export const RNImageConverter = {
-  hasNativeImplementation: Platform.OS === 'ios' && Boolean(nativeModule),
+  hasNativeImplementation: Boolean(nativeModule),
 
   getSupportedFormats: async () => {
     if (nativeModule) {
@@ -107,7 +74,7 @@ export const RNImageConverter = {
 
     return {
       input: ['png', 'jpeg', 'webp', 'heic'] as ImageFormat[],
-      output: ['png', 'jpeg', 'webp', 'heic'] as ImageFormat[],
+      output: [] as ImageFormat[],
     };
   },
 
@@ -125,15 +92,17 @@ export const RNImageConverter = {
     quality: QualityLevel,
     settings: AppSettings,
   ) => {
-    const ratio = QUALITY_TO_RATIO[quality];
+    const profile = getCompressionProfile(quality, outputFormat);
 
-    if (nativeModule) {
-      return nativeModule.convertImage(sourcePath, outputFormat, ratio, {
-        preserveMetadata: settings.preserveMetadata,
-      });
+    if (!nativeModule) {
+      throw new Error(`Image conversion is unavailable on ${Platform.OS} without a native encoder.`);
     }
 
-    return convertFallback(sourcePath, outputFormat, settings);
+    return nativeModule.convertImage(sourcePath, outputFormat, profile.initialQuality, {
+      preserveMetadata: settings.preserveMetadata,
+      minimumQuality: profile.minimumQuality,
+      targetOutputRatio: profile.targetOutputRatio,
+    });
   },
 
   convertBatch: async (
@@ -143,38 +112,23 @@ export const RNImageConverter = {
     settings: AppSettings,
     onProgress?: (completed: number, total: number) => void,
   ) => {
-    if (nativeModule) {
-      const response = await nativeModule.convertBatch(
-        sourcePaths,
-        outputFormat,
-        QUALITY_TO_RATIO[quality],
-        {
-          preserveMetadata: settings.preserveMetadata,
-        },
-      );
-
-      return response;
+    if (!nativeModule) {
+      throw new Error(`Image conversion is unavailable on ${Platform.OS} without a native encoder.`);
     }
 
-    const outputPaths: string[] = [];
-    const failed: { sourcePath: string; reason: string }[] = [];
-
-    for (let index = 0; index < sourcePaths.length; index += 1) {
-      const sourcePath = sourcePaths[index];
-      try {
-        const result = await convertFallback(sourcePath, outputFormat, settings);
-        outputPaths.push(result.outputPath);
-      } catch (error) {
-        failed.push({
-          sourcePath,
-          reason: error instanceof Error ? error.message : 'Unknown conversion error',
-        });
-      }
-
-      onProgress?.(index + 1, sourcePaths.length);
-    }
-
-    return { outputPaths, failed };
+    const profile = getCompressionProfile(quality, outputFormat);
+    const response = await nativeModule.convertBatch(
+      sourcePaths,
+      outputFormat,
+      profile.initialQuality,
+      {
+        preserveMetadata: settings.preserveMetadata,
+        minimumQuality: profile.minimumQuality,
+        targetOutputRatio: profile.targetOutputRatio,
+      },
+    );
+    response.outputPaths.forEach((_, index) => onProgress?.(index + 1, sourcePaths.length));
+    return response;
   },
 
   cancelConversion: async (conversionId: string) => {

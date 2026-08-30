@@ -43,6 +43,10 @@ export const conversionService = {
 
     const invalid: string[] = [];
     for (const image of images) {
+      if (image.uri.startsWith('content://')) {
+        continue;
+      }
+
       const path = image.uri.startsWith('file://') ? image.uri.replace('file://', '') : image.uri;
       const exists = await RNFS.exists(path);
       if (!exists) {
@@ -88,6 +92,31 @@ export const conversionService = {
       const imageStart = Date.now();
 
       try {
+        const sourcePath = image.uri.startsWith('file://') ? image.uri.replace('file://', '') : image.uri;
+        let originalSize = image.size;
+
+        try {
+          const sourceStat = await RNFS.stat(sourcePath);
+          const measuredSize = Number(sourceStat.size);
+          if (Number.isFinite(measuredSize) && measuredSize >= 0) {
+            originalSize = measuredSize;
+          }
+        } catch {
+          // Image picker metadata is used only when the local file cannot be stat'ed.
+        }
+
+        if (originalSize === 0) {
+          try {
+            const sourceMetadata = await RNImageConverter.getImageMetadata(image.uri);
+            const measuredSize = Number(sourceMetadata.size);
+            if (Number.isFinite(measuredSize) && measuredSize > 0) {
+              originalSize = measuredSize;
+            }
+          } catch {
+            // The picker-provided size remains the final fallback for unreadable content URIs.
+          }
+        }
+
         const conversionResult = await RNImageConverter.convertImage(
           image.uri,
           conversion.target,
@@ -108,7 +137,7 @@ export const conversionService = {
           outputFormat: conversion.target,
           convertedAt: nowIso(),
           quality: settings.quality,
-          originalSize: image.size,
+          originalSize,
           outputSize: Number(outputStat.size),
           conversionDurationMs: Date.now() - imageStart,
           format: conversion.target,
