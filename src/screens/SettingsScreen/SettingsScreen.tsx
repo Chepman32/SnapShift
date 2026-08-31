@@ -1,6 +1,13 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Alert,
+  AppState,
   type ColorValue,
   Linking,
   ScrollView,
@@ -32,6 +39,7 @@ import type { AppSettings } from '../../types/image';
 import { formatBytes } from '../../utils/formatters';
 import { analytics } from '../../services/analytics/analyticsService';
 import { getSpringConfig } from '../../motion/motion';
+import { notificationService } from '../../services/notifications/notificationService';
 
 interface SettingsScreenProps {
   active: boolean;
@@ -79,6 +87,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
     totalSize: 0,
   });
   const [sheetMode, setSheetMode] = useState<SettingsSheetMode>(null);
+  const [notificationPermissionGranted, setNotificationPermissionGranted] =
+    useState<boolean | null>(null);
 
   const settings = useSettingsStore(state => state.settings);
   const updateSettings = useSettingsStore(state => state.updateSettings);
@@ -103,6 +113,30 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
       analytics.track('screen_viewed', { screen: 'settings' });
     }
   }, [active]);
+
+  const refreshNotificationPermission = useCallback(async () => {
+    if (!active) {
+      return;
+    }
+
+    const granted = await notificationService.hasPermission();
+    setNotificationPermissionGranted(granted);
+  }, [active]);
+
+  useEffect(() => {
+    if (!active) {
+      return undefined;
+    }
+
+    refreshNotificationPermission();
+    const subscription = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active') {
+        refreshNotificationPermission();
+      }
+    });
+
+    return () => subscription.remove();
+  }, [active, refreshNotificationPermission]);
 
   useEffect(() => {
     const loadStorage = async () => {
@@ -181,6 +215,16 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
         },
       ],
     );
+  };
+
+  const requestNotificationPermission = async (value: boolean) => {
+    if (!value) {
+      return;
+    }
+
+    const granted =
+      await notificationService.requestPermissionFromSettings();
+    setNotificationPermissionGranted(granted);
   };
 
   const renderQualitySheet = () => {
@@ -517,6 +561,17 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active }) => {
 
         <SectionHeader title={t('settings:sections.general')} />
         <View style={styles.card}>
+          {notificationPermissionGranted === false ? (
+            <SettingRow
+              icon="bell"
+              iconColor={theme.colors.primary}
+              title={t('settings:rows.notifications')}
+              subtitle={t('settings:descriptions.notifications')}
+              toggleValue={false}
+              onToggle={requestNotificationPermission}
+            />
+          ) : null}
+
           <SettingRow
             icon="smartphone"
             iconColor={theme.formatColors.heic}

@@ -14,6 +14,7 @@
     "naming": "File Naming",
     "haptics": "Haptic Feedback",
     "sounds": "Sound Effects",
+    "notifications": "Storage Reminders",
     "appearance": "Appearance",
     "language": "App Language",
     "clearCache": "Clear Cache",
@@ -27,6 +28,7 @@
     "autoSave": "Automatically save reduced images to photo library",
     "haptics": "Vibration for interactions",
     "sounds": "Audio feedback for actions",
+    "notifications": "Allow an occasional reminder after you have been away",
     "resetSettings": "Restore default settings",
     "exportHistory": "Save reduction history as CSV",
     "deleteAllHistory": "Permanently remove all reduction records"

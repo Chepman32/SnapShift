@@ -18,6 +18,8 @@ import { theme } from './theme';
 import type { OnboardingAnswers, OnboardingState } from './onboarding/types';
 import { ThemeProvider } from './theme/ThemeProvider';
 import { createTheme } from './theme/createTheme';
+import { useInactivityReminders } from './hooks/useInactivityReminders';
+import { notificationService } from './services/notifications/notificationService';
 
 const ThemedStatusBar: React.FC = () => {
   const scheme = useColorScheme();
@@ -34,6 +36,7 @@ export const App: React.FC = () => {
   const bootstrapped = useAppBootstrap();
   const updateSettings = useSettingsStore(state => state.updateSettings);
   const [onboardingState, setOnboardingState] = useState(readOnboardingState);
+  useInactivityReminders(bootstrapped && onboardingState.completed);
 
   const handleOnboardingProgress = useCallback(
     (progress: Partial<OnboardingState>) => {
@@ -66,6 +69,9 @@ export const App: React.FC = () => {
                   initialState={onboardingState}
                   onProgress={handleOnboardingProgress}
                   onComplete={handleOnboardingComplete}
+                  onRequestNotificationPermission={
+                    notificationService.requestPermission
+                  }
                 />
               )
             ) : (

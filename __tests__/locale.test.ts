@@ -4,11 +4,13 @@ import enErrors from '../src/locales/en-US/errors.json';
 import enHistory from '../src/locales/en-US/history.json';
 import enHome from '../src/locales/en-US/home.json';
 import enSettings from '../src/locales/en-US/settings.json';
+import enNotifications from '../src/locales/en-US/notifications.json';
 import ruCommon from '../src/locales/ru/common.json';
 import ruErrors from '../src/locales/ru/errors.json';
 import ruHistory from '../src/locales/ru/history.json';
 import ruHome from '../src/locales/ru/home.json';
 import ruSettings from '../src/locales/ru/settings.json';
+import ruNotifications from '../src/locales/ru/notifications.json';
 
 const leafKeys = (value: unknown, prefix = ''): string[] => {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
@@ -61,6 +63,7 @@ describe('Russian translations', () => {
     ['history', enHistory, ruHistory],
     ['home', enHome, ruHome],
     ['settings', enSettings, ruSettings],
+    ['notifications', enNotifications, ruNotifications],
   ])('has every English %s translation key', (_namespace, english, russian) => {
     expect(leafKeys(russian)).toEqual(leafKeys(english));
   });

@@ -89,6 +89,7 @@ describe('OnboardingFlow', () => {
           initialState={defaultOnboardingState}
           onProgress={jest.fn()}
           onComplete={jest.fn()}
+          onRequestNotificationPermission={jest.fn()}
         />,
       );
     });
@@ -111,6 +112,7 @@ describe('OnboardingFlow', () => {
           initialState={defaultOnboardingState}
           onProgress={jest.fn()}
           onComplete={jest.fn()}
+          onRequestNotificationPermission={jest.fn()}
         />,
       );
     });
@@ -124,7 +126,7 @@ describe('OnboardingFlow', () => {
     expect(trackStyle.width).toBeUndefined();
   });
 
-  it('collects one goal and one useful preference before finishing', () => {
+  it('collects one goal and one useful preference before finishing', async () => {
     const onComplete = jest.fn();
     const onProgress = jest.fn();
     let renderer: TestRenderer.ReactTestRenderer | undefined;
@@ -135,6 +137,7 @@ describe('OnboardingFlow', () => {
           initialState={defaultOnboardingState}
           onProgress={onProgress}
           onComplete={onComplete}
+          onRequestNotificationPermission={jest.fn()}
         />,
       );
     });
@@ -178,7 +181,7 @@ describe('OnboardingFlow', () => {
     });
     expect(StyleSheet.flatten(startButton.props.style).width).toBe('100%');
 
-    act(() => startButton.props.onPress());
+    await act(async () => startButton.props.onPress());
 
     expect(onComplete).toHaveBeenCalledWith({
       goal: 'storage',
@@ -193,7 +196,7 @@ describe('OnboardingFlow', () => {
     );
   });
 
-  it('offers a respectful one-tap skip with safe defaults', () => {
+  it('offers a respectful one-tap skip with safe defaults', async () => {
     const onComplete = jest.fn();
     let renderer: TestRenderer.ReactTestRenderer | undefined;
 
@@ -203,19 +206,58 @@ describe('OnboardingFlow', () => {
           initialState={defaultOnboardingState}
           onProgress={jest.fn()}
           onComplete={onComplete}
+          onRequestNotificationPermission={jest.fn()}
         />,
       );
     });
 
-    act(() =>
-      renderer!.root
+    await act(async () => {
+      await renderer!.root
         .findByProps({ accessibilityLabel: 'Skip setup' })
-        .props.onPress(),
-    );
+        .props.onPress();
+    });
 
     expect(onComplete).toHaveBeenCalledWith({
       goal: 'general',
       quality: 'high',
     });
+  });
+
+  it('requests notification permission from the final slide before completing', async () => {
+    const events: string[] = [];
+    const onRequestNotificationPermission = jest.fn(async () => {
+      events.push('permission');
+      return true;
+    });
+    const onComplete = jest.fn(() => events.push('complete'));
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      renderer = TestRenderer.create(
+        <OnboardingFlow
+          initialState={{
+            ...defaultOnboardingState,
+            currentStep: 3,
+            goal: 'storage',
+          }}
+          onProgress={jest.fn()}
+          onComplete={onComplete}
+          onRequestNotificationPermission={onRequestNotificationPermission}
+        />,
+      );
+    });
+
+    await act(async () => {
+      await renderer!.root
+        .findByProps({ accessibilityLabel: 'Start reducing' })
+        .props.onPress();
+    });
+
+    expect(onRequestNotificationPermission).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith({
+      goal: 'storage',
+      quality: 'high',
+    });
+    expect(events).toEqual(['permission', 'complete']);
   });
 });

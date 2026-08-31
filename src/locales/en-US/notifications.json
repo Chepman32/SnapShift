@@ -1,0 +1,13 @@
+{
+  "channelName": "Storage reminders",
+  "reminders": {
+    "first": {
+      "title": "We haven’t seen you in a while",
+      "body": "Want to compress your recent photos and reclaim some space?"
+    },
+    "second": {
+      "title": "Ready for a quick cleanup?",
+      "body": "It might be time to free up some storage. Want to take a look?"
+    }
+  }
+}

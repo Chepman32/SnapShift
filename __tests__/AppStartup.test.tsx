@@ -15,9 +15,20 @@ const mockCompleteOnboarding = jest.fn((answers: object) => ({
 }));
 const mockSaveOnboardingProgress = jest.fn();
 const mockUpdateSettings = jest.fn();
+const mockRequestNotificationPermission = jest.fn();
 
 jest.mock('../src/hooks/useAppBootstrap', () => ({
   useAppBootstrap: () => true,
+}));
+
+jest.mock('../src/hooks/useInactivityReminders', () => ({
+  useInactivityReminders: jest.fn(),
+}));
+
+jest.mock('../src/services/notifications/notificationService', () => ({
+  notificationService: {
+    requestPermission: () => mockRequestNotificationPermission(),
+  },
 }));
 
 jest.mock('../src/services/storage/onboardingStorage', () => ({
@@ -133,6 +144,8 @@ describe('App startup', () => {
     mockCompleteOnboarding.mockClear();
     mockSaveOnboardingProgress.mockClear();
     mockUpdateSettings.mockClear();
+    mockRequestNotificationPermission.mockReset();
+    mockRequestNotificationPermission.mockResolvedValue(true);
   });
 
   it('shows navigation without mounting an opaque splash overlay once bootstrap completes', async () => {

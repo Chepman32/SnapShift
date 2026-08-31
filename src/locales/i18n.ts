@@ -8,12 +8,14 @@ import history from './en-US/history.json';
 import settings from './en-US/settings.json';
 import errors from './en-US/errors.json';
 import onboarding from './en-US/onboarding.json';
+import notifications from './en-US/notifications.json';
 import ruCommon from './ru/common.json';
 import ruHome from './ru/home.json';
 import ruHistory from './ru/history.json';
 import ruSettings from './ru/settings.json';
 import ruErrors from './ru/errors.json';
 import ruOnboarding from './ru/onboarding.json';
+import ruNotifications from './ru/notifications.json';
 import {
   resolveDeviceLanguage,
   supportedLanguages,
@@ -28,6 +30,7 @@ export const resources = {
     settings,
     errors,
     onboarding,
+    notifications,
   },
   ru: {
     common: ruCommon,
@@ -36,6 +39,7 @@ export const resources = {
     settings: ruSettings,
     errors: ruErrors,
     onboarding: ruOnboarding,
+    notifications: ruNotifications,
   },
 };
 
@@ -60,7 +64,15 @@ i18n.use(initReactI18next).init({
     escapeValue: false,
   },
   defaultNS: 'common',
-  ns: ['common', 'home', 'history', 'settings', 'errors', 'onboarding'],
+  ns: [
+    'common',
+    'home',
+    'history',
+    'settings',
+    'errors',
+    'onboarding',
+    'notifications',
+  ],
 });
 
 export default i18n;

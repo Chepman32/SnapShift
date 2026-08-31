@@ -59,12 +59,26 @@ jest.mock('@gorhom/bottom-sheet', () => {
 });
 
 jest.mock('../src/components/common/SettingRow', () => ({
-  SettingRow: ({ title, onPress }: { title: string; onPress?: () => void }) => {
+  SettingRow: ({
+    title,
+    onPress,
+    onToggle,
+    toggleValue,
+  }: {
+    title: string;
+    onPress?: () => void;
+    onToggle?: (value: boolean) => void;
+    toggleValue?: boolean;
+  }) => {
     const ReactModule = require('react');
     const { Pressable: NativePressable } = require('react-native');
     return ReactModule.createElement(NativePressable, {
       accessibilityLabel: title,
-      onPress,
+      accessibilityRole:
+        typeof toggleValue === 'boolean' ? 'switch' : 'button',
+      accessibilityState:
+        typeof toggleValue === 'boolean' ? { checked: toggleValue } : undefined,
+      onPress: onPress ?? (() => onToggle?.(!toggleValue)),
     });
   },
 }));
@@ -135,7 +149,25 @@ jest.mock('../src/services/analytics/analyticsService', () => ({
   analytics: { track: jest.fn() },
 }));
 
+const mockHasNotificationPermission = jest.fn();
+const mockRequestNotificationPermissionFromSettings = jest.fn();
+
+jest.mock('../src/services/notifications/notificationService', () => ({
+  notificationService: {
+    hasPermission: () => mockHasNotificationPermission(),
+    requestPermissionFromSettings: () =>
+      mockRequestNotificationPermissionFromSettings(),
+  },
+}));
+
 describe('SettingsScreen menu sheets', () => {
+  beforeEach(() => {
+    mockHasNotificationPermission.mockReset();
+    mockHasNotificationPermission.mockResolvedValue(true);
+    mockRequestNotificationPermissionFromSettings.mockReset();
+    mockRequestNotificationPermissionFromSettings.mockResolvedValue(true);
+  });
+
   it.each([
     'settings:rows.quality',
     'settings:rows.naming',
@@ -159,5 +191,46 @@ describe('SettingsScreen menu sheets', () => {
     expect(
       renderer!.root.findAllByProps({ testID: 'settings-bottom-sheet' }).length,
     ).toBeGreaterThan(0);
+  });
+
+  it('shows a recovery switch only when notification permission is missing', async () => {
+    mockHasNotificationPermission.mockResolvedValue(false);
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+
+    await act(async () => {
+      renderer = TestRenderer.create(<SettingsScreen active />);
+    });
+
+    const recoverySwitch = renderer!.root.findByProps({
+      accessibilityLabel: 'settings:rows.notifications',
+    });
+    expect(recoverySwitch.props.accessibilityRole).toBe('switch');
+    expect(recoverySwitch.props.accessibilityState).toEqual({ checked: false });
+
+    await act(async () => recoverySwitch.props.onPress());
+
+    expect(
+      mockRequestNotificationPermissionFromSettings,
+    ).toHaveBeenCalledTimes(1);
+    expect(
+      renderer!.root.findAllByProps({
+        accessibilityLabel: 'settings:rows.notifications',
+      }),
+    ).toHaveLength(0);
+  });
+
+  it('hides the notification recovery switch when permission is granted', async () => {
+    mockHasNotificationPermission.mockResolvedValue(true);
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+
+    await act(async () => {
+      renderer = TestRenderer.create(<SettingsScreen active />);
+    });
+
+    expect(
+      renderer!.root.findAllByProps({
+        accessibilityLabel: 'settings:rows.notifications',
+      }),
+    ).toHaveLength(0);
   });
 });

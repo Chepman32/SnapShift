@@ -35,6 +35,7 @@ interface OnboardingFlowProps {
   initialState: OnboardingState;
   onProgress: (state: Partial<OnboardingState>) => void;
   onComplete: (answers: OnboardingAnswers) => void;
+  onRequestNotificationPermission: () => Promise<boolean>;
 }
 
 interface ChoiceCardProps {
@@ -181,6 +182,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   initialState,
   onProgress,
   onComplete,
+  onRequestNotificationPermission,
 }) => {
   const { t } = useTranslation(['onboarding']);
   const insets = useSafeAreaInsets();
@@ -244,7 +246,16 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
     persist(step, goal, nextQuality);
   };
 
-  const finish = (answers?: Partial<OnboardingAnswers>) => {
+  const finish = async (
+    answers?: Partial<OnboardingAnswers>,
+    requestNotificationPermission = false,
+  ) => {
+    if (requestNotificationPermission) {
+      await Promise.resolve(onRequestNotificationPermission()).catch(
+        () => false,
+      );
+    }
+
     onComplete({
       goal: answers?.goal ?? goal ?? 'general',
       quality: answers?.quality ?? quality,
@@ -549,7 +560,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               <PrimaryButton
                 label={t('onboarding:ready.cta')}
                 icon="zap"
-                onPress={() => finish()}
+                onPress={() => finish(undefined, true)}
                 style={styles.readyButton}
               />
             </ScrollView>
