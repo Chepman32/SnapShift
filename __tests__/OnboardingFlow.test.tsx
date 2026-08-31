@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { OnboardingFlow } from '../src/screens/OnboardingScreen/OnboardingFlow';
 import { defaultOnboardingState } from '../src/onboarding/types';
+import { theme } from '../src/theme';
 
 jest.mock('react-native-vector-icons/Feather', () => 'Feather');
 
@@ -79,6 +80,28 @@ jest.mock('react-i18next', () => ({
 }));
 
 describe('OnboardingFlow', () => {
+  it('renders unselected choices on an opaque bordered surface', () => {
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      renderer = TestRenderer.create(
+        <OnboardingFlow
+          initialState={defaultOnboardingState}
+          onProgress={jest.fn()}
+          onComplete={jest.fn()}
+        />,
+      );
+    });
+
+    const unselectedChoice = renderer!.root.findByProps({
+      accessibilityLabel: 'onboarding:goal.options.sharing.title',
+    });
+    const cardStyle = StyleSheet.flatten(unselectedChoice.parent!.props.style);
+
+    expect(cardStyle.backgroundColor).toBe(theme.colors.surfaceRaised);
+    expect(cardStyle.borderColor).toBe(theme.colors.border);
+  });
+
   it('keeps flexible progress space so localized skip copy stays on-screen', () => {
     let renderer: TestRenderer.ReactTestRenderer | undefined;
 

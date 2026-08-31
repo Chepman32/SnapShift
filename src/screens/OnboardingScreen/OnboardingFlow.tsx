@@ -752,6 +752,8 @@ const styles = StyleSheet.create({
     minHeight: 78,
     borderRadius: theme.radius.lg,
     borderWidth: 1.5,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surfaceRaised,
     ...theme.shadows.level1,
   },
   choiceCardSelected: {
